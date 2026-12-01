@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediTrack — Smart Healthcare Management Platform</title>
+<meta name="description" content="MediTrack connects patients, doctors, and administrators: appointment booking, electronic medical records, prescriptions, lab reports, and AI-assisted report explanations.">
+<meta property="og:title" content="MediTrack — Smart Healthcare Management Platform">
+<meta property="og:description" content="Book appointments, manage medical records, prescriptions and lab reports — in one secure platform.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563A6'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="MediTrack home">
+      <span class="brand-mark" aria-hidden="true">+</span>
+      <span class="brand-name">Medi<span>Track</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#benefits">For patients &amp; doctors</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn btn-ghost" href="app.html#login">Log in</a>
+      <a class="btn btn-primary" href="app.html#register">Get started</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">&#9776;</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Smart Healthcare Management Platform</p>
+        <h1>Healthcare, organised.<br>Care, connected.</h1>
+        <p class="lead">MediTrack connects patients, doctors, and administrators in one secure platform — appointments, medical records, prescriptions, lab reports, and plain-language AI report explanations.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="app.html#register">Create a free account</a>
+          <a class="btn btn-outline btn-lg" href="app.html#login">Log in to your dashboard</a>
+        </div>
+        <p class="hero-note">Fictional demo data only. No real patient information is used.</p>
+        <dl class="hero-stats">
+          <div><dt>Patients &amp; doctors</dt><dd>One platform</dd></div>
+          <div><dt>Double-booking</dt><dd>Prevented</dd></div>
+          <div><dt>Prescriptions</dt><dd>PDF in seconds</dd></div>
+        </dl>
+      </div>
+      <div class="hero-card" role="img" aria-label="Illustration of a patient dashboard with an upcoming appointment, a prescription and a lab report">
+        <div class="hero-card-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>Patient dashboard — preview</span></div>
+        <div class="mini-card"><strong>Upcoming appointment</strong><span>Dr. Ayesha Rahman — Cardiology</span><span class="muted">Tomorrow, 10:30 AM · In person</span><span class="pill pill-ok">Confirmed</span></div>
+        <div class="mini-card"><strong>Latest prescription</strong><span>2 medicines · Issued 28 Nov 2026</span><button class="btn btn-small" type="button" data-demo="prescription">Download PDF</button></div>
+        <div class="mini-card"><strong>Lab report — CBC</strong><span>All values within range · 24 Nov 2026</span><button class="btn btn-small btn-outline" type="button" data-demo="ai">Explain with MediTrack AI</button></div>
+        <p class="hero-card-foot">This is a preview of the dashboard you will see after logging in.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="container">
+      <h2 class="section-title">Everything your care needs, in one place</h2>
+      <p class="section-sub">No more scattered paper records, phone-tag bookings, and lost reports.</p>
+      <div class="feature-grid">
+        <article class="card"><div class="icon" aria-hidden="true">&#128197;</div><h3>Appointment booking</h3><p>Find doctors by name or specialization, see real available slots, and book in-person or online. Reschedule or cancel anytime — double-booking is prevented automatically.</p></article>
+        <article class="card"><div class="icon" aria-hidden="true">&#128196;</div><h3>Electronic medical records</h3><p>Medical history, diagnoses, allergies, medications, and consultation notes — organized chronologically, with who wrote what and when.</p></article>
+        <article class="card"><div class="icon" aria-hidden="true">&#9998;</div><h3>Prescriptions</h3><p>Doctors issue clear prescriptions with dosage, frequency, and follow-up advice. Patients download or print them as PDF.</p></article>
+        <article class="card"><div class="icon" aria-hidden="true">&#128300;</div><h3>Lab reports</h3><p>Upload PDF, JPG, or PNG reports (up to 10 MB), organized by category, and share them securely with your authorized doctor.</p></article>
+        <article class="card"><div class="icon" aria-hidden="true">&#10022;</div><h3>MediTrack AI</h3><p>Plain-language explanations of lab reports: what each test measures, what high or low means, and what to ask your doctor. Never a diagnosis — always with a safety disclaimer.</p></article>
+        <article class="card"><div class="icon" aria-hidden="true">&#128276;</div><h3>Notifications &amp; reminders</h3><p>Confirmations, reminders, new prescriptions, and new reports — in one notification centre with read/unread status.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section section-alt" id="how">
+    <div class="container">
+      <h2 class="section-title">How MediTrack works</h2>
+      <ol class="steps">
+        <li><span class="step-num">1</span><h3>Create your account</h3><p>Register as a patient in under a minute. Doctors register and are approved by an administrator.</p></li>
+        <li><span class="step-num">2</span><h3>Find &amp; book a doctor</h3><p>Search by specialization, check available slots, and book the time that suits you.</p></li>
+        <li><span class="step-num">3</span><h3>Visit &amp; get care</h3><p>Your doctor sees your authorized history, adds notes, and issues a prescription if needed.</p></li>
+        <li><span class="step-num">4</span><h3>Stay on top of it all</h3><p>Upload lab reports, read AI explanations, and get reminders — all from your dashboard.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- BENEFITS -->
+  <section class="section" id="benefits">
+    <div class="container benefits-grid">
+      <article class="card"><h2>For patients</h2><ul class="check-list"><li>Book appointments without phone calls</li><li>Your records, prescriptions, and reports in one place</li><li>Understand lab reports in simple language</li><li>Reminders so you never miss a visit</li><li>Your data is protected — only authorized doctors see your records</li></ul><a class="btn btn-primary" href="app.html#register-patient">Register as a patient</a></article>
+      <article class="card"><h2>For doctors</h2><ul class="check-list"><li>Today's schedule at a glance</li><li>Authorized patient history before the visit</li><li>Prescriptions and consultation notes in seconds</li><li>Lab reports from your patients, organized</li><li>Appointment requests managed in one queue</li></ul><a class="btn btn-primary" href="app.html#register-doctor">Register as a doctor</a></article>
+      <article class="card"><h2>For administrators</h2><ul class="check-list"><li>Approve and manage doctor accounts</li><li>Platform and appointment statistics</li><li>Manage specializations and reported issues</li><li>Audit logs for sensitive record access</li><li>No unrestricted access to private medical records</li></ul><a class="btn btn-primary" href="app.html#login">Admin sign-in</a></article>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section-alt" id="faq">
+    <div class="container narrow">
+      <h2 class="section-title">Frequently asked questions</h2>
+      <details><summary>Is my medical information private?</summary><p>Yes. Records are protected by role-based access enforced on the server. Patients see only their own records; doctors see only patients they are authorized to view; administrators do not get unrestricted access to private medical records, and sensitive access is logged.</p></details>
+      <details><summary>Does MediTrack AI diagnose me?</summary><p>No — and it never will. MediTrack AI explains lab reports in simple language, explains test names and reference ranges, and suggests questions to ask your doctor. It does not diagnose, prescribe, or recommend changing medication. If results look urgent, it advises prompt medical attention.</p></details>
+      <details><summary>What if the AI is not configured?</summary><p>The AI panel shows a clear setup message, and you can still use the non-AI report viewer to see your report details, flagged values, and reference ranges as printed on the report.</p></details>
+      <details><summary>Can I cancel or reschedule an appointment?</summary><p>Yes, from your dashboard. Both you and your doctor are notified, and the freed slot becomes available to others.</p></details>
+      <details><summary>What file types can I upload?</summary><p>PDF, JPG, JPEG, and PNG lab reports, up to 10 MB per file.</p></details>
+      <details><summary>Is this a real medical service?</summary><p>No. MediTrack is a demonstration platform with fictional demo data. It does not replace professional medical consultation.</p></details>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-band">
+    <div class="container">
+      <h2>Ready to try MediTrack?</h2>
+      <p>Explore with a fictional demo account — patient, doctor, or administrator.</p>
+      <div class="hero-actions"><a class="btn btn-light btn-lg" href="app.html#register">Create an account</a><a class="btn btn-outline-light btn-lg" href="app.html#login">Try a demo login</a></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer" id="contact">
+  <div class="container footer-grid">
+    <div><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">+</span><span class="brand-name">Medi<span>Track</span></span></a><p class="muted">Smart Healthcare Management Platform. Demonstration project with fictional data only.</p></div>
+    <nav aria-label="Footer"><h3>Platform</h3><a href="#features">Features</a><a href="#how">How it works</a><a href="app.html#login">Log in</a><a href="app.html#register">Register</a></nav>
+    <nav aria-label="Resources"><h3>Resources</h3><a href="https://github.com/TheSpaceOfRiri/meditrack-healthcare-management">GitHub repository</a><a href="app.html#login">Demo accounts</a><a href="#faq">FAQ</a></nav>
+    <div><h3>Contact</h3><p class="muted">Support (demo): support@meditrack.example<br>Hours: Mon–Fri, 9:00–17:00<br>For medical emergencies, contact your local emergency services — not this platform.</p></div>
+  </div>
+  <div class="container footer-bottom"><span>&copy; 2026 MediTrack. Demonstration platform — not a real medical service.</span><span><a href="#faq">Privacy</a> · <a href="#faq">Safety</a></span></div>
+</footer>
+
+<script>
+document.getElementById('navToggle').addEventListener('click', function () {
+  var nav = document.querySelector('.main-nav');
+  var open = nav.classList.toggle('open');
+  this.setAttribute('aria-expanded', open);
+});
+document.querySelectorAll('[data-demo]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    window.location.href = 'app.html#login';
+  });
+});
+</script>
+</body>
+</html>

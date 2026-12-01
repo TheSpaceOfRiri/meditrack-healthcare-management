@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediTrack App — Dashboards, Booking, Records &amp; AI</title>
+<meta name="description" content="MediTrack app: patient, doctor, and admin dashboards, appointment booking, medical records, prescriptions, lab reports, and MediTrack AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563A6'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="site-header app-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">+</span><span class="brand-name">Medi<span>Track</span></span></a>
+    <nav class="main-nav" id="appNav" aria-label="App navigation"></nav>
+    <div class="header-actions">
+      <span id="demoBadge" class="pill pill-demo" hidden>Demo data — API unreachable</span>
+      <button class="btn btn-ghost btn-small" id="notifBtn" type="button" aria-label="Notifications">🔔 <span id="notifCount" class="badge">0</span></button>
+      <span id="userChip" class="user-chip" hidden></span>
+      <button class="btn btn-outline btn-small" id="logoutBtn" type="button" hidden>Log out</button>
+      <a class="btn btn-ghost btn-small" href="index.html">← Home</a>
+    </div>
+  </div>
+</header>
+
+<main class="container app-main">
+  <div id="alertBox" class="alert" role="alert" hidden></div>
+  <div id="loadingBox" class="loading" hidden>Loading…</div>
+
+  <!-- AUTH -->
+  <section id="view-auth" class="view">
+    <div class="auth-grid">
+      <div class="card auth-card">
+        <h1 id="authTitle">Log in to MediTrack</h1>
+        <p class="muted" id="authSub">Use a demo account, or register below.</p>
+        <div class="tabs" role="tablist">
+          <button class="tab active" id="tabLogin" type="button" role="tab">Log in</button>
+          <button class="tab" id="tabRegister" type="button" role="tab">Register</button>
+          <button class="tab" id="tabForgot" type="button" role="tab">Forgot password</button>
+        </div>
+        <form id="loginForm" novalidate>
+          <label>Email <input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
+          <label>Password <input type="password" name="password" required autocomplete="current-password" placeholder="Your password"></label>
+          <p class="form-error" id="loginError" hidden></p>
+          <button class="btn btn-primary btn-block" type="submit">Log in</button>
+        </form>
+        <form id="registerForm" hidden novalidate>
+          <label>Full name <input type="text" name="fullName" required placeholder="e.g. Tanvir Ahmed"></label>
+          <label>Email <input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
+          <label>Password <input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label>
+          <label>Role
+            <select name="role" id="registerRole">
+              <option value="PATIENT">Patient</option>
+              <option value="DOCTOR">Doctor (requires admin approval)</option>
+            </select>
+          </label>
+          <div id="doctorFields" hidden>
+            <label>Specialization <select name="specializationId" id="registerSpec"></select></label>
+            <label>License number <input type="text" name="licenseNumber" placeholder="e.g. BMDC-A-12345"></label>
+            <label>Years of experience <input type="number" name="experienceYears" min="0" max="60" value="5"></label>
+          </div>
+          <p class="form-error" id="registerError" hidden></p>
+          <p class="muted small">Doctor accounts are pending until an administrator approves them.</p>
+          <button class="btn btn-primary btn-block" type="submit">Create account</button>
+        </form>
+        <form id="forgotForm" hidden novalidate>
+          <label>Email <input type="email" name="email" required placeholder="you@example.com"></label>
+          <p class="form-error" id="forgotError" hidden></p>
+          <p class="muted small">If an account exists for that email, a reset link will be sent. This message is shown either way, for privacy.</p>
+          <button class="btn btn-primary btn-block" type="submit">Send reset link</button>
+        </form>
+      </div>
+      <div class="card demo-card">
+        <h2>Try a demo account</h2>
+        <p class="muted">Fictional accounts for demonstration only. Click one to fill the login form.</p>
+        <div class="demo-list">
+          <button type="button" class="demo-btn" data-email="patient@meditrack.example" data-password="Patient@123"><strong>Patient</strong><span>patient@meditrack.example</span></button>
+          <button type="button" class="demo-btn" data-email="doctor@meditrack.example" data-password="Doctor@123"><strong>Doctor</strong><span>doctor@meditrack.example</span></button>
+          <button type="button" class="demo-btn" data-email="admin@meditrack.example" data-password="Admin@123"><strong>Administrator</strong><span>admin@meditrack.example</span></button>
+        </div>
+        <p class="muted small">Demo passwords work after the seed data is loaded with real BCrypt hashes — see README / database/seed.sql. If the API is unreachable, the app runs on clearly-labelled fictional demo data.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PATIENT DASHBOARD -->
+  <section id="view-patient" class="view" hidden>
+    <div class="page-head"><div><h1 id="patientGreeting">Patient dashboard</h1><p class="muted">Your health, at a glance.</p></div><div class="page-actions"><button class="btn btn-primary" type="button" data-go="booking">+ Book appointment</button><button class="btn btn-outline" type="button" data-go="lab">Upload lab report</button></div></div>
+    <div class="stat-grid" id="patientStats"></div>
+    <div class="dash-grid">
+      <div class="card"><h2>Upcoming appointments</h2><div id="patientUpcoming"></div></div>
+      <div class="card"><h2>Recent prescriptions</h2><div id="patientPrescriptions"></div><button class="btn btn-ghost btn-small" type="button" data-go="prescriptions">View all prescriptions →</button></div>
+      <div class="card"><h2>Recent lab reports</h2><div id="patientLabReports"></div><button class="btn btn-ghost btn-small" type="button" data-go="lab">View all lab reports →</button></div>
+      <div class="card"><h2>Notifications</h2><div id="patientNotifications"></div></div>
+    </div>
+  </section>
+
+  <!-- DOCTOR DASHBOARD -->
+  <section id="view-doctor" class="view" hidden>
+    <div class="page-head"><div><h1 id="doctorGreeting">Doctor dashboard</h1><p class="muted">Today's schedule and your patients.</p></div><div class="page-actions"><button class="btn btn-primary" type="button" data-go="doctor-patients">Patient list</button></div></div>
+    <div class="stat-grid" id="doctorStats"></div>
+    <div class="dash-grid">
+      <div class="card"><h2>Today's appointments</h2><div id="doctorToday"></div></div>
+      <div class="card"><h2>Appointment requests</h2><div id="doctorRequests"></div></div>
+      <div class="card"><h2>Patient search</h2><input type="search" id="doctorPatientSearch" placeholder="Search patients by name…" aria-label="Search patients"><div id="doctorPatientResults"></div></div>
+      <div class="card"><h2>Recent lab reports (authorized patients)</h2><div id="doctorLabReports"></div></div>
+    </div>
+  </section>
+
+  <!-- ADMIN DASHBOARD -->
+  <section id="view-admin" class="view" hidden>
+    <div class="page-head"><div><h1>Admin dashboard</h1><p class="muted">Platform overview and system management.</p></div></div>
+    <div class="stat-grid" id="adminStats"></div>
+    <div class="dash-grid">
+      <div class="card"><h2>Pending doctor approvals</h2><div id="adminPendingDoctors"></div></div>
+      <div class="card"><h2>Users</h2><div id="adminUsers"></div></div>
+      <div class="card"><h2>Appointment statistics</h2><div id="adminApptStats"></div></div>
+      <div class="card"><h2>Recent activity / audit log</h2><div id="adminAudit"></div><p class="muted small">Sensitive record access is logged here. Admins do not get unrestricted access to private medical records.</p></div>
+    </div>
+  </section>
+
+  <!-- BOOKING -->
+  <section id="view-booking" class="view" hidden>
+    <div class="page-head"><div><h1>Book an appointment</h1><p class="muted">Search doctors, pick a slot, and confirm.</p></div></div>
+    <div class="card filters"><input type="search" id="doctorSearch" placeholder="Search doctors by name…" aria-label="Search doctors by name"><select id="specFilter" aria-label="Filter by specialization"><option value="">All specializations</option></select><select id="consultFilter" aria-label="Filter by consultation type"><option value="">In person or online</option><option value="IN_PERSON">In person</option><option value="ONLINE">Online</option></select></div>
+    <div id="doctorList" class="doctor-grid"></div>
+    <div class="card" id="bookingPanel" hidden>
+      <h2 id="bookingDoctorName">Book with doctor</h2>
+      <label>Date <input type="date" id="bookingDate"></label>
+      <div id="slotGrid" class="slot-grid"></div>
+      <label>Consultation type <select id="bookingType"><option value="IN_PERSON">In person</option><option value="ONLINE">Online</option></select></label>
+      <label>Reason for visit <input type="text" id="bookingReason" placeholder="e.g. Follow-up, fever for 3 days"></label>
+      <p class="form-error" id="bookingError" hidden></p>
+      <button class="btn btn-primary" id="confirmBookingBtn" type="button">Confirm booking</button>
+      <button class="btn btn-ghost" id="cancelBookingBtn" type="button">Cancel</button>
+    </div>
+    <div class="card"><h2>My appointments</h2><div id="myAppointments"></div></div>
+  </section>
+
+  <!-- PROFILE / EMR -->
+  <section id="view-profile" class="view" hidden>
+    <div class="page-head"><div><h1>My profile &amp; medical record</h1><p class="muted">Update your details. Sensitive medical information is protected.</p></div></div>
+    <div class="dash-grid">
+      <form class="card" id="profileForm" novalidate>
+        <h2>Personal information</h2>
+        <label>Full name <input type="text" name="fullName"></label>
+        <label>Date of birth <input type="date" name="dateOfBirth"></label>
+        <label>Phone <input type="tel" name="phone"></label>
+        <label>Address <input type="text" name="address"></label>
+        <label>Emergency contact <input type="text" name="emergencyContact" placeholder="Name — phone"></label>
+        <label>Blood group <select name="bloodGroup"><option value="">Select…</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
+        <label>Allergies <input type="text" name="allergies" placeholder="e.g. Penicillin, peanuts"></label>
+        <label>Existing conditions <input type="text" name="conditions" placeholder="e.g. Asthma, hypertension"></label>
+        <p class="form-error" id="profileError" hidden></p>
+        <button class="btn btn-primary" type="submit">Save changes</button>
+      </form>
+      <div class="card"><h2>Medical history (EMR)</h2><div id="emrView"></div></div>
+    </div>
+  </section>
+
+  <!-- PRESCRIPTIONS -->
+  <section id="view-prescriptions" class="view" hidden>
+    <div class="page-head"><div><h1>Prescriptions</h1><p class="muted">Your prescriptions, with PDF download and print.</p></div></div>
+    <div id="prescriptionList"></div>
+    <div class="card" id="prescriptionFormCard" hidden>
+      <h2>New prescription (doctors only)</h2>
+      <form id="prescriptionForm" novalidate>
+        <label>Patient <select name="patientId" id="rxPatient"></select></label>
+        <div id="rxItems"></div>
+        <button class="btn btn-outline btn-small" id="rxAddItem" type="button">+ Add medicine</button>
+        <label>Instructions <input type="text" name="instructions" placeholder="e.g. Take after meals"></label>
+        <label>Follow-up recommendation <input type="text" name="followUp" placeholder="e.g. Review in 2 weeks"></label>
+        <p class="form-error" id="rxError" hidden></p>
+        <button class="btn btn-primary" type="submit">Issue prescription</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- LAB REPORTS + AI -->
+  <section id="view-lab" class="view" hidden>
+    <div class="page-head"><div><h1>Lab reports &amp; MediTrack AI</h1><p class="muted">Upload reports, view them, and get plain-language explanations.</p></div></div>
+    <div class="dash-grid">
+      <form class="card" id="labUploadForm" novalidate>
+        <h2>Upload a lab report</h2>
+        <label>Test name <input type="text" name="testName" required placeholder="e.g. Complete Blood Count (CBC)"></label>
+        <label>Category <select name="category"><option>Blood Test</option><option>Urine Test</option><option>Imaging</option><option>Diabetes</option><option>Thyroid</option><option>Other</option></select></label>
+        <label>Test date <input type="date" name="testDate" required></label>
+        <label>File (PDF, JPG, JPEG, PNG — max 10 MB) <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required></label>
+        <p class="form-error" id="labError" hidden></p>
+        <button class="btn btn-primary" type="submit">Upload report</button>
+      </form>
+      <div class="card"><h2>My lab reports</h2><div id="labList"></div></div>
+    </div>
+    <div class="card ai-card">
+      <h2>MediTrack AI — report explanation</h2>
+      <p class="muted">Select a report above, then ask for an explanation. MediTrack AI explains medical terms in simple English, what each test measures, flagged high/low values, and reference ranges — and suggests questions to ask your doctor.</p>
+      <div id="aiStatus" class="ai-status">Checking AI availability…</div>
+      <div id="aiResult" hidden></div>
+      <div class="safety-box">
+        <strong>Safety notice</strong>
+        <p>MediTrack AI does <strong>not</strong> diagnose diseases, prescribe medication, or recommend changing or stopping medication. It does not replace professional medical consultation. Reference ranges vary between laboratories and patient circumstances. Discuss abnormal or concerning results with a qualified healthcare professional. If a result suggests a potentially urgent issue, seek prompt medical attention.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOTIFICATIONS -->
+  <section id="view-notifications" class="view" hidden>
+    <div class="page-head"><div><h1>Notifications</h1><p class="muted">Confirmations, reminders, prescriptions, and report updates.</p></div><button class="btn btn-outline" id="markAllReadBtn" type="button">Mark all as read</button></div>
+    <div class="card"><div id="notificationList"></div></div>
+  </section>
+
+  <!-- DOCTOR: PATIENTS -->
+  <section id="view-doctor-patients" class="view" hidden>
+    <div class="page-head"><div><h1>My patients</h1><p class="muted">Only patients you are authorized to view are listed.</p></div></div>
+    <div class="card"><input type="search" id="doctorPatientsSearch" placeholder="Search my patients…" aria-label="Search my patients"><div id="doctorPatientsList"></div></div>
+    <div class="card" id="doctorEmrCard" hidden><h2 id="doctorEmrTitle">Patient record</h2><div id="doctorEmrView"></div>
+      <form id="consultNoteForm" novalidate><h3>Add consultation note</h3><label>Note <textarea name="notes" rows="3" required placeholder="Consultation notes, observations…"></textarea></label><button class="btn btn-primary" type="submit">Save note</button></form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer"><div class="container footer-bottom"><span>&copy; 2026 MediTrack — demonstration platform with fictional data only. Not a real medical service.</span><span><a href="index.html">Home</a> · <a href="https://github.com/TheSpaceOfRiri/meditrack-healthcare-management">GitHub</a></span></div></footer>
+
+<!-- Notification drawer -->
+<div id="notifDrawer" class="drawer" hidden role="dialog" aria-label="Notifications">
+  <div class="drawer-head"><h2>Notifications</h2><button class="btn btn-ghost btn-small" id="notifClose" type="button">Close ✕</button></div>
+  <div id="notifDrawerList"></div>
+  <button class="btn btn-outline btn-block" id="notifViewAll" type="button">View all notifications</button>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
