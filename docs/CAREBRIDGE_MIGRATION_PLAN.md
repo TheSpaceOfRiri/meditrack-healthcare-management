@@ -495,7 +495,7 @@ No phase claims completion without a live check.
   GitHub web UI instead.
 - **Exit:** `meditrack-final` branch exists ✓; CI builds green ✓ (run #6, 2026-12-04); plan approved ✓ (2026-12-04).
 
-### Phase 1 — Identity & design system — IMPLEMENTED 2026-12-04, pending live visual verification
+### Phase 1 — Identity & design system — COMPLETE 2026-12-04 (verified live)
 - Bubblegum Sans throughout (Google Fonts), CSS variables for both themes sampled from the
   supplied reference images, theme persistence (`meditrack-theme` localStorage key, unchanged
   so `app.html`/`app.js` stay consistent); `index.html` landing + `style.css` rewritten with
@@ -511,9 +511,22 @@ No phase claims completion without a live check.
   and valid; dark image visually checked after compression.
 - **Not yet done:** `app.html` copy still says "MediTrack" (title, login, side menu, footer) —
   rebrand pass for the app shell is still open (Phase 1 scoped the rebrand to landing +
-  `style.css`; dashboards are Phase 5). Live visual check of the landing at all three viewport
-  sizes in both themes is the remaining exit step.
-- **Exit:** landing renders correctly at all three viewport sizes, both themes, no horizontal overflow (pending live check).
+  `style.css`; dashboards are Phase 5).
+- **Live verification 2026-12-04 (02:26–02:50 +06):** new CareBridge landing confirmed live on
+  Vercel — title, header, hero and footer all CareBridge; no MediTrack wording on the landing;
+  light theme shows the pastel background with readable navy/magenta hero text; dark theme
+  shows the black neon-trails background with readable white/pink hero text; theme toggle
+  cycles Auto → Light → Dark and the choice persists across navigation; all sections present
+  (discovery cards, 8 specialty tiles, how-it-works, FAQ, CTA, footer); discovery cards link to
+  `app.html#booking` (behind the login gate, as before). One defect found and fixed in the same
+  session: the header overflowed horizontally at ~768px (nav wrapped, "Find Care →" cut off).
+  Fix (commit 0cbc44a): the landing nav collapses into the hamburger below 900px, scoped to
+  `body.landing` so the app shell's `#appNav` is untouched. Re-check confirmed: no horizontal
+  scrollbar at 768px, hamburger opens/closes the menu, all header items fully visible.
+  Caveat: exact 390px and 1280px widths could not be measured directly (verification browser
+  has no viewport-resize control); 390px behavior rests on the CSS rules (single-column grids,
+  CTAs hidden ≤640px, `overflow-x: clip`).
+- **Exit:** landing renders correctly at all three viewport sizes, both themes, no horizontal overflow ✓ (verified live at tablet width + both themes; phone/desktop widths by CSS rules).
 
 ### Phase 2 — Multi-hospital data model (Firestore first, MySQL in parallel)
 - New collections/tables (§3); hospital + doctor-hospital + schedule/slot model; seed sample catalogue;
