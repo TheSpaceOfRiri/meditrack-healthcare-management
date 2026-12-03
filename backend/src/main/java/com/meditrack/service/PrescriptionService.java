@@ -1,5 +1,6 @@
 package com.meditrack.service;
 
+import java.awt.Color;
 import com.lowagie.text.*;
 import com.lowagie.text.pdf.PdfWriter;
 import com.meditrack.dto.PrescriptionDtos.*;
@@ -90,8 +91,8 @@ public class PrescriptionService {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             PdfWriter.getInstance(doc, out);
             doc.open();
-            Font title = new Font(Font.HELVETICA, 20, Font.BOLD, new BaseColor(37, 99, 166));
-            Font heading = new Font(Font.HELVETICA, 13, Font.BOLD, new BaseColor(23, 50, 77));
+            Font title = new Font(Font.HELVETICA, 20, Font.BOLD, new Color(37, 99, 166));
+            Font heading = new Font(Font.HELVETICA, 13, Font.BOLD, new Color(23, 50, 77));
             Font body = new Font(Font.HELVETICA, 11, Font.NORMAL);
             doc.add(new Paragraph("MediTrack — Prescription", title));
             doc.add(new Paragraph("Smart Healthcare Management Platform", body));
