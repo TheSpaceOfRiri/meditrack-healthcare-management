@@ -22,6 +22,22 @@ public class MedicalRecordService {
         this.records = records; this.patients = patients; this.audit = audit; this.authorization = authorization;
     }
 
+    /**
+     * Single-record read. Access follows the same rules as forPatient():
+     * the patient themself, or an authorized doctor; administrators are
+     * refused access to private medical records (see AuthorizationService).
+     */
+    public MedicalRecordDto getById(User user, Long id) {
+        MedicalRecord record = records.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Medical record not found."));
+        authorization.requireOwnPatient(user, record.getPatient().getId());
+        audit.log(user.getEmail(), user.getRole().name(), "VIEW", "medical_record#" + record.getId(),
+                "Medical record viewed");
+        return new MedicalRecordDto(record.getId(), record.getTitle(), record.getNotes(),
+                record.getDoctor() == null ? "Patient" : record.getDoctor().getUser().getFullName(),
+                record.getCreatedAt().toString());
+    }
+
     public List<MedicalRecordDto> forPatient(User user, Long patientId) {
         Patient patient = authorization.requireOwnPatient(user, patientId);
         audit.log(user.getEmail(), user.getRole().name(), "VIEW", "medical_records:patient#" + patientId,

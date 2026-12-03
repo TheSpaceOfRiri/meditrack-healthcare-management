@@ -30,6 +30,12 @@ public class MedicalRecordController {
         return users.findByEmail(principal.getUsername()).orElseThrow(() -> new com.meditrack.exception.ResourceNotFoundException("Authenticated user not found."));
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<MedicalRecordDto>> getById(@AuthenticationPrincipal UserDetails principal,
+                                                                 @PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.ok(records.getById(current(principal), id)));
+    }
+
     @GetMapping("/patient/{patientId}")
     public ResponseEntity<ApiResponse<List<MedicalRecordDto>>> forPatient(@AuthenticationPrincipal UserDetails principal,
                                                                           @PathVariable Long patientId) {

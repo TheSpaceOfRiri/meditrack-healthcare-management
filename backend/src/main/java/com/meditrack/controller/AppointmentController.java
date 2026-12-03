@@ -35,6 +35,12 @@ public class AppointmentController {
         return ResponseEntity.ok(ApiResponse.ok("Appointment requested.", appointments.book(current(principal), req)));
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<AppointmentDto>> getById(@AuthenticationPrincipal UserDetails principal,
+                                                               @PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.ok(appointments.getById(current(principal), id)));
+    }
+
     @GetMapping("/mine")
     public ResponseEntity<ApiResponse<List<AppointmentDto>>> mine(@AuthenticationPrincipal UserDetails principal) {
         return ResponseEntity.ok(ApiResponse.ok(appointments.myAppointments(current(principal))));

@@ -118,6 +118,14 @@ public class AppointmentService {
         return toDto(appt);
     }
 
+    /**
+     * Single-appointment read. Ownership is enforced by getOwned(): the
+     * owning patient, the assigned doctor, or an ADMIN may read it.
+     */
+    public AppointmentDto getById(User user, Long id) {
+        return toDto(getOwned(user, id));
+    }
+
     public List<AppointmentDto> myAppointments(User user) {
         if (user.getRole() == Role.DOCTOR) {
             Doctor doctor = doctors.findByUserId(user.getId()).orElseThrow(() -> new ForbiddenException("Doctor profile not found."));
