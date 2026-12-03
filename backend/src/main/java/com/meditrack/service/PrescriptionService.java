@@ -52,14 +52,14 @@ public class PrescriptionService {
         if (req.appointmentId() != null) {
             // Appointment linkage is validated by the caller owning the appointment.
         }
-        req.items().forEach(item -> {
+        for (var item : req.items()) {
             PrescriptionItem pi = new PrescriptionItem();
             pi.setMedicationName(item.medication());
             pi.setDosage(item.dosage());
             pi.setFrequency(item.frequency());
             pi.setDuration(item.duration());
             rx.addItem(pi);
-        });
+        }
         rx = prescriptions.save(rx);
         notifications.notify(patient.getUser(), "New prescription",
                 doctor.getUser().getFullName() + " issued a new prescription.", "PRESCRIPTION");
