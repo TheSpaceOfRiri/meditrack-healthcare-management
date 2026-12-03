@@ -119,8 +119,7 @@ public class AiExplanationService {
                 "model", model,
                 "messages", List.of(
                         Map.of("role", "system", "content", SAFETY_PROMPT),
-                        Map.of("role", "user", "content", "Please explain this laboratory report:
-" + reportText)),
+                        Map.of("role", "user", "content", "Please explain this laboratory report:\n" + reportText)),
                 "temperature", 0.3);
         HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
         try {
