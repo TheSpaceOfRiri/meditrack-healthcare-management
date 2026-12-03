@@ -306,6 +306,12 @@ body.has-bottom-nav .bottom-nav { display: flex; }
 /* Responsive */
 @media (max-width: 900px) {
   .hero-grid, .auth-grid, .dash-grid, .testi-grid, .panel-grid { grid-template-columns: 1fr; }
+  /* Landing header: 6 nav links + actions overflow below ~900px, so collapse the
+     landing nav into the hamburger here (scoped to body.landing so the app shell's
+     #appNav is untouched). The 640px block below keeps the same behavior on phones. */
+  body.landing .main-nav { display: none; position: absolute; top: 64px; left: 0; right: 0; background: var(--header-bg); flex-direction: column; padding: 16px 20px; border-bottom: 1px solid var(--border); z-index: 60; }
+  body.landing .main-nav.open { display: flex; }
+  body.landing .nav-toggle { display: block; }
   .dept-grid { grid-template-columns: repeat(4, 1fr); }
   .why-grid { grid-template-columns: repeat(2, 1fr); }
   .blog-grid { grid-template-columns: repeat(2, 1fr); }
