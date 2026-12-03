@@ -1,11 +1,11 @@
-/* MediTrack API client.
- * Base URL: window.MEDITRACK_API_URL (set before this script in production),
- * otherwise the VITE_API_URL / MEDITRACK_API_URL build placeholder, otherwise
- * http://localhost:8080/api for local development.
- * No secrets are stored in this file. The JWT is kept in memory + sessionStorage
+/* MediTrack API client for the optional self-hosted Spring Boot backend.
+ * The Vercel frontend's primary auth is Firebase (see js/firebase-config.js
+ * and js/app.js). This client is used only when window.MEDITRACK_API_URL is
+ * set to a deployed Spring Boot API — e.g. http://localhost:8080/api
+ * for local development. If the API is unreachable, callers must show
+ * an error, never invented data.
+ * No secrets are stored in this file. The JWT is kept in sessionStorage
  * (cleared on logout); it is never written to a cookie by this client.
- * When the backend is unreachable, callers can fall back to the clearly-labelled
- * fictional demo data in app.js (DEMO_MODE). Demo mode never pretends to be live data.
  */
 (function (global) {
   'use strict';

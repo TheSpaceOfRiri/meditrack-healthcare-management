@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="auto">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,21 +10,44 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563A6'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+(function () {
+  try { document.documentElement.setAttribute('data-theme', localStorage.getItem('meditrack-theme') || 'auto'); } catch (e) {}
+})();
+</script>
 </head>
 <body>
 <header class="site-header app-header">
   <div class="container header-inner">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" hidden>☰</button>
     <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">+</span><span class="brand-name">Medi<span>Track</span></span></a>
     <nav class="main-nav" id="appNav" aria-label="App navigation"></nav>
     <div class="header-actions">
-      <span id="demoBadge" class="pill pill-demo" hidden>Demo data — API unreachable</span>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Change theme">🌙 Theme</button>
       <button class="btn btn-ghost btn-small" id="notifBtn" type="button" aria-label="Notifications">🔔 <span id="notifCount" class="badge">0</span></button>
-      <span id="userChip" class="user-chip" hidden></span>
+      <span id="userChip" class="user-chip" hidden><img id="headerAvatar" class="avatar" alt="Profile photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='18' fill='%2349A6A0'/%3E%3Ccircle cx='18' cy='13' r='6' fill='white'/%3E%3Cpath d='M6 32c2-6 7-8 12-8s10 2 12 8' fill='white'/%3E%3C/svg%3E"><span id="userChipName"></span></span>
       <button class="btn btn-outline btn-small" id="logoutBtn" type="button" hidden>Log out</button>
       <a class="btn btn-ghost btn-small" href="index.html">← Home</a>
     </div>
   </div>
 </header>
+
+<!-- Hamburger side menu -->
+<aside id="sideMenu" class="side-menu" aria-label="Menu" hidden>
+  <div class="side-menu-head">
+    <img id="sideAvatar" class="avatar avatar-lg" style="width:56px;height:56px" alt="Profile photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='18' fill='%2349A6A0'/%3E%3Ccircle cx='18' cy='13' r='6' fill='white'/%3E%3Cpath d='M6 32c2-6 7-8 12-8s10 2 12 8' fill='white'/%3E%3C/svg%3E">
+    <div><strong id="sideUserName">MediTrack</strong><br><span class="muted small" id="sideUserRole"></span></div>
+    <button class="btn btn-ghost btn-small" id="sideMenuClose" type="button" aria-label="Close menu" style="margin-left:auto">✕</button>
+  </div>
+  <nav id="sideNav" aria-label="Side menu"></nav>
+  <a href="#" id="sideLogout" class="side-logout" hidden style="display:block;padding:10px 12px;border-radius:10px;color:var(--text);font-weight:600">🚪 Log out</a>
+  <div class="theme-row">
+    <button class="btn btn-small btn-outline" type="button" data-theme-choice="light">☀️ Light</button>
+    <button class="btn btn-small btn-outline" type="button" data-theme-choice="dark">🌙 Dark</button>
+    <button class="btn btn-small btn-outline" type="button" data-theme-choice="auto">🌙 Auto</button>
+  </div>
+  <p class="muted small" style="margin-top:16px">Theme is saved on this device.</p>
+</aside>
 
 <main class="container app-main">
   <div id="alertBox" class="alert" role="alert" hidden></div>
@@ -32,10 +55,13 @@
 
   <!-- AUTH -->
   <section id="view-auth" class="view">
+    <div id="firebaseSetupBanner" class="setup-box" hidden>
+      <strong>Firebase is not configured yet</strong> — add your Firebase web config to <code>js/firebase-config.js</code> (see <code>docs/FIREBASE_SETUP.md</code>). Sign-up and log-in are unavailable until then.
+    </div>
     <div class="auth-grid">
       <div class="card auth-card">
         <h1 id="authTitle">Log in to MediTrack</h1>
-        <p class="muted" id="authSub">Use a demo account, or register below.</p>
+        <p class="muted" id="authSub">Sign in with your email to reach your dashboard.</p>
         <div class="tabs" role="tablist">
           <button class="tab active" id="tabLogin" type="button" role="tab">Log in</button>
           <button class="tab" id="tabRegister" type="button" role="tab">Register</button>
@@ -48,7 +74,7 @@
           <button class="btn btn-primary btn-block" type="submit">Log in</button>
         </form>
         <form id="registerForm" hidden novalidate>
-          <label>Full name <input type="text" name="fullName" required placeholder="e.g. Tanvir Ahmed"></label>
+          <label>Full name <input type="text" name="fullName" required placeholder="Your full name"></label>
           <label>Email <input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
           <label>Password <input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label>
           <label>Role
@@ -73,15 +99,11 @@
           <button class="btn btn-primary btn-block" type="submit">Send reset link</button>
         </form>
       </div>
-      <div class="card demo-card">
-        <h2>Try a demo account</h2>
-        <p class="muted">Fictional accounts for demonstration only. Click one to fill the login form.</p>
-        <div class="demo-list">
-          <button type="button" class="demo-btn" data-email="patient@meditrack.example" data-password="Patient@123"><strong>Patient</strong><span>patient@meditrack.example</span></button>
-          <button type="button" class="demo-btn" data-email="doctor@meditrack.example" data-password="Doctor@123"><strong>Doctor</strong><span>doctor@meditrack.example</span></button>
-          <button type="button" class="demo-btn" data-email="admin@meditrack.example" data-password="Admin@123"><strong>Administrator</strong><span>admin@meditrack.example</span></button>
-        </div>
-        <p class="muted small">Demo passwords work after the seed data is loaded with real BCrypt hashes — see README / database/seed.sql. If the API is unreachable, the app runs on clearly-labelled fictional demo data.</p>
+      <div class="card">
+        <h2>How it works</h2>
+        <p class="muted">1. Register with your email.<br>2. Log in with the same email and password.<br>3. You land on your dashboard — patient, doctor, or admin.</p>
+        <p class="muted">Your profile, appointments, prescriptions and lab reports are stored in Firebase (Firestore + Storage) when configured.</p>
+        <p class="muted small">MediTrack AI never diagnoses, prescribes, or recommends changing medication. It explains lab reports in simple language and always advises discussing results with a qualified healthcare professional.</p>
       </div>
     </div>
   </section>
@@ -140,12 +162,19 @@
     <div class="card"><h2>My appointments</h2><div id="myAppointments"></div></div>
   </section>
 
-  <!-- PROFILE / EMR -->
+  <!-- PROFILE / SETTINGS -->
   <section id="view-profile" class="view" hidden>
-    <div class="page-head"><div><h1>My profile &amp; medical record</h1><p class="muted">Update your details. Sensitive medical information is protected.</p></div></div>
+    <div class="page-head"><div><h1>Profile settings</h1><p class="muted">Update your details and photo — changes apply right away.</p></div></div>
+    <p id="settingsNote" class="muted small" hidden>Profile edits are saved only in this browser session — Firebase is not configured yet, so they are not saved to a server.</p>
     <div class="dash-grid">
       <form class="card" id="profileForm" novalidate>
         <h2>Personal information</h2>
+        <div style="display:flex;gap:16px;align-items:center;margin-bottom:12px">
+          <img id="profilePhotoPreview" class="avatar avatar-lg" alt="Your profile photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='18' fill='%2349A6A0'/%3E%3Ccircle cx='18' cy='13' r='6' fill='white'/%3E%3Cpath d='M6 32c2-6 7-8 12-8s10 2 12 8' fill='white'/%3E%3C/svg%3E">
+          <label style="margin:0">Profile photo (JPG, PNG, WebP — max 5 MB)
+            <input type="file" id="profilePhotoInput" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+          </label>
+        </div>
         <label>Full name <input type="text" name="fullName"></label>
         <label>Date of birth <input type="date" name="dateOfBirth"></label>
         <label>Phone <input type="tel" name="phone"></label>
@@ -222,7 +251,10 @@
   </section>
 </main>
 
-<footer class="site-footer"><div class="container footer-bottom"><span>&copy; 2026 MediTrack — demonstration platform with fictional data only. Not a real medical service.</span><span><a href="index.html">Home</a> · <a href="https://github.com/TheSpaceOfRiri/meditrack-healthcare-management">GitHub</a></span></div></footer>
+<!-- Fixed bottom navigation (shown when signed in) -->
+<nav id="bottomNav" class="bottom-nav" aria-label="Bottom navigation" hidden></nav>
+
+<footer class="site-footer"><div class="container footer-bottom"><span>© 2026 MediTrack.</span><span><a href="index.html">Home</a> · <a href="https://github.com/TheSpaceOfRiri/meditrack-healthcare-management">GitHub</a></span></div></footer>
 
 <!-- Notification drawer -->
 <div id="notifDrawer" class="drawer" hidden role="dialog" aria-label="Notifications">
@@ -231,6 +263,7 @@
   <button class="btn btn-outline btn-block" id="notifViewAll" type="button">View all notifications</button>
 </div>
 
+<script src="js/firebase-config.js"></script>
 <script src="js/api.js"></script>
 <script src="js/app.js"></script>
 </body>

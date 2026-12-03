@@ -24,7 +24,8 @@ This guide covers the three separate deployments MediTrack needs:
 2. Set **Root Directory** to `frontend/`.
 3. **Framework Preset:** Other (static — no build step, no framework).
 4. **Build Command:** leave empty. **Output Directory:** `.` (the `frontend/` folder itself).
-5. Add the environment variable:
+5. Before deploying, add your Firebase web config to `frontend/js/firebase-config.js` (see `docs/FIREBASE_SETUP.md`) — without it, the live site shows the Firebase setup message instead of working sign-up.
+6. Optionally add the environment variable (only needed for MediTrack AI via the backend):
    - `VITE_API_URL` = `https://<your-backend-host>/api`
    - (also set `MEDITRACK_API_URL` to the same value as a fallback)
    - Replace `<your-backend-host>` with the real backend URL from step 2 below. Use the deployed backend URL, not `localhost`.
@@ -33,7 +34,7 @@ This guide covers the three separate deployments MediTrack needs:
 
 ### Notes
 - The frontend reads the API URL from `window.MEDITRACK_API_URL` (settable before `js/api.js` loads) and otherwise defaults to `http://localhost:8080/api`. In production the Vercel variable is the source of truth.
-- If the backend is unreachable, the frontend shows a "Demo data — API unreachable" badge and runs on clearly-labelled fictional demo data. That is intentional for exploration, not a substitute for a working backend.
+- If Firebase is not configured, the auth pages show the Firebase setup message and sign-up / log-in are disabled. There are no sample accounts. If the backend is unreachable, MediTrack AI shows its setup message and the non-AI report viewer is used instead.
 
 ---
 
@@ -76,12 +77,12 @@ Options: Railway MySQL plugin, Aiven for MySQL, or any managed MySQL 8 service.
    ```bash
    mysql -h <host> -u <user> -p meditrack < database/schema.sql
    ```
-4. For a **demo** environment only, also apply the seed data:
+4. For a **local testing** environment only, also apply the seed data:
    ```bash
    mysql -h <host> -u <user> -p meditrack < database/seed.sql
    ```
    Remember: the seed passwords are placeholders — replace them with real BCrypt hashes first (see `database/seed.sql`).
-5. Do **not** apply `seed.sql` to a production database, and never load real patient data into the demo database.
+5. Do **not** apply `seed.sql` to a production database, and never load real patient data into a test database.
 
 ---
 
@@ -105,8 +106,8 @@ Open the Vercel URL and check every item. Do not announce the deployment until a
 - [ ] Landing page loads over HTTPS; no broken images or links; mobile layout (390 px) has no horizontal overflow.
 - [ ] Refreshing `/app` (or `/app.html`) does not 404.
 - [ ] `GET https://<backend-host>/api/health` returns `{"status":"UP"}`.
-- [ ] Register a new patient; log in and out; wrong password shows a clear error.
-- [ ] Log in with the three demo accounts (patient / doctor / admin) and open each dashboard.
+- [ ] Register a new patient (Firebase); you are redirected to log in, then land on the patient dashboard. Log in and out; wrong password shows a clear error.
+- [ ] Open each role dashboard (patient / doctor / admin) with real accounts.
 - [ ] Patient cannot open another patient's record (expect 403).
 - [ ] Doctor search works; book a slot; booking the same doctor + slot twice fails with a clear message.
 - [ ] Reschedule and cancel an appointment; notifications appear.
@@ -121,7 +122,8 @@ Open the Vercel URL and check every item. Do not announce the deployment until a
 
 | Symptom | Likely cause / fix |
 |---|---|
-| "Demo data — API unreachable" badge | `VITE_API_URL` is wrong or the backend is down. Check the backend `/api/health` URL directly. |
+| MediTrack AI always shows "not configured" | `AI_API_KEY` is empty on the backend — set it and restart (see `docs/AI_SETUP.md`). |
+| Firebase setup message on auth pages | `frontend/js/firebase-config.js` still has `REPLACE-ME` values — see `docs/FIREBASE_SETUP.md`. |
 | CORS errors in the console | `FRONTEND_URL` on the backend does not exactly match the Vercel origin. |
 | 401 on every API call | `JWT_SECRET` changed between backend restarts, or the token expired — log in again. |
 | 500 on first login | Database not migrated — apply `database/schema.sql`; check `DB_URL`. |

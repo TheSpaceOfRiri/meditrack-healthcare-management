@@ -4,9 +4,9 @@
 
 **Repository:** https://github.com/TheSpaceOfRiri/meditrack-healthcare-management
 
-> **Live demo / backend URLs:** not published yet. This repository is the complete source tree. Deployment is a separate, verified step — see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). No live URL is claimed here until it has been opened and tested.
+> **Live site:** https://meditrack-healthcare-management.vercel.app/ (frontend only — see [Deployment](#deployment)). This repository is the complete source tree.
 
-> **Demo data only.** Every patient, doctor, appointment, prescription, and lab report in this repository is fictional. No real patient information, real medical documents, or actual personal health records are included. Never add real patient data to this repository.
+> **Real accounts only.** The frontend uses Firebase Authentication — sign up with a real email address (see [Firebase setup](#firebase-setup)). There are no sample accounts or sample logins. The backend `database/seed.sql` file contains fictional seed rows for local Spring Boot testing only — never add real patient information, real medical documents, or actual personal health records to this repository.
 
 ---
 
@@ -21,7 +21,8 @@
 - [Database setup](#database-setup)
 - [Environment variables](#environment-variables)
 - [AI API configuration (MediTrack AI)](#ai-api-configuration-meditrack-ai)
-- [Demo accounts](#demo-accounts)
+- [Firebase setup](#firebase-setup)
+- [Accounts](#accounts)
 - [API overview](#api-overview)
 - [Deployment](#deployment)
 - [Security & privacy](#security--privacy)
@@ -64,7 +65,7 @@
 - Notifications for confirmations, cancellations, reschedules, upcoming appointments, new prescriptions, and new lab report uploads.
 - Audit logs for sensitive record access and changes.
 - Responsive design for desktop, tablet, and mobile.
-- Every button in the frontend does something — no dead buttons. When the backend is unreachable, the frontend falls back to clearly-labelled fictional demo data so the interface remains explorable.
+- Every button in the frontend does something — no dead buttons. When Firebase is not configured, auth pages show a clear setup message instead of working sign-up.
 
 ---
 
@@ -123,7 +124,7 @@
 
 - The frontend never talks to the AI provider or the database directly. All data goes through the Spring Boot REST API under `/api`.
 - Uploaded lab reports are stored on the server filesystem under `uploads/` (configurable via `FILE_UPLOAD_DIR`; not committed to git) with validated content type, extension, and a 10 MB limit, and served only to authorized users.
-- The frontend reads the API base URL from `window.MEDITRACK_API_URL` (set in `frontend/js/api.js` / `vercel.json` env) and defaults to `http://localhost:8080/api` for local development. If the API is unreachable, it uses clearly-labelled fictional demo data (`js/demo-data.js` behaviour inside `app.js`) so the Vercel demo stays explorable — demo mode is labelled in the UI and never pretends to be live data.
+- The frontend's primary auth is Firebase (see [Firebase setup](#firebase-setup)): sign up with a real email, then log in to reach your role dashboard. If Firebase is not configured, the auth pages show a clear setup message and sign-up / log-in stay disabled — there are no sample accounts. The optional Spring Boot API is used only for MediTrack AI when `window.MEDITRACK_API_URL` is set; it defaults to `http://localhost:8080/api` for local development.
 
 ---
 
@@ -140,7 +141,7 @@ meditrack-healthcare-management/
 │   ├── app.html                 # App shell: login/register + all dashboards
 │   ├── css/style.css
 │   └── js/
-│       ├── api.js               # API client + demo-data fallback
+│       ├── api.js               # Optional Spring Boot API client
 │       └── app.js               # Routing, dashboards, booking, EMR, AI panel
 ├── backend/
 │   ├── pom.xml
@@ -159,9 +160,10 @@ meditrack-healthcare-management/
 │       └── application-prod.properties
 ├── database/
 │   ├── schema.sql               # MySQL 8 DDL, all 13 tables
-│   └── seed.sql                 # Fictional demo data only
+│   └── seed.sql                 # Fictional test seed for local backend only
 └── docs/
     ├── DEPLOYMENT.md
+    ├── FIREBASE_SETUP.md
     └── AI_SETUP.md
 ```
 
@@ -228,9 +230,9 @@ CREATE DATABASE IF NOT EXISTS meditrack
 - **Schema:** `database/schema.sql` — creates all 13 tables with foreign keys, indexes, and constraints, including:
   - `appointments`: `UNIQUE KEY uk_doctor_slot (doctor_id, appointment_date, start_time)` plus a `status` check, so the same doctor cannot be double-booked for the same slot even under concurrent requests.
   - `users.email` unique; `doctors.license_number` unique; `prescription_items` linked to `prescriptions`; `lab_reports` linked to patients (and optionally a doctor / appointment).
-- **Seed data:** `database/seed.sql` — fictional demo users, specializations, doctors, appointments, prescriptions, and lab reports only.
-  - Passwords in `seed.sql` are **BCrypt placeholder hashes** (`$2a$10$...` marked `REPLACE-ME`). They are *not* the demo passwords. Before using the seed data, generate real BCrypt hashes for the demo passwords with the backend's `PasswordEncoder` (or run the app once with `app.seed-demo-users=true`, if enabled) and replace the placeholders. The demo logins in this README only work after that step — see the note in `database/seed.sql`.
-- **Migrations:** for production, use the SQL files as the source of truth and apply them in order (`schema.sql`, then `seed.sql` only for demo environments). Flyway/Liquibase can be added later; the DDL is written to be migration-friendly.
+- **Seed data:** `database/seed.sql` — fictional test rows (users, specializations, doctors, appointments, prescriptions, lab reports) for local backend testing only.
+  - Passwords in `seed.sql` are **BCrypt placeholder hashes** (`$2a$10$...` marked `REPLACE-ME`). They are *not* working passwords. Before using the seed data for local backend testing, generate real BCrypt hashes with the backend's `PasswordEncoder` and replace the placeholders — see the note in `database/seed.sql`.
+- **Migrations:** for production, use the SQL files as the source of truth and apply them in order (`schema.sql`, then `seed.sql` only for local testing environments). Flyway/Liquibase can be added later; the DDL is written to be migration-friendly.
 
 Tables: `users`, `patients`, `doctors`, `specializations`, `appointments`, `medical_records`, `diagnoses`, `prescriptions`, `prescription_items`, `lab_reports`, `ai_explanations`, `notifications`, `audit_logs`.
 
@@ -280,18 +282,47 @@ Full guide: [docs/AI_SETUP.md](docs/AI_SETUP.md).
 
 ---
 
-## Demo accounts
+## Firebase setup
 
-Fictional accounts only. Passwords are set when the seed data is loaded with real BCrypt hashes (see [Database setup](#database-setup)).
+The Vercel frontend uses **Firebase Authentication (email/password)**,
+Firestore and Firebase Storage. Full step-by-step guide:
+[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).
 
-| Role | Email | Password |
-|---|---|---|
-| Patient | `patient@meditrack.example` | `Patient@123` |
-| Doctor | `doctor@meditrack.example` | `Doctor@123` |
-| Administrator | `admin@meditrack.example` | `Admin@123` |
+1. Create a Firebase project, enable **Email/Password** sign-in,
+   Firestore and Storage.
+2. Copy your web app config into `frontend/js/firebase-config.js`
+   (replace every `REPLACE-ME` value). Until then the auth pages show a
+   clear "Firebase is not configured yet" message.
+3. Deploy the frontend (Vercel redeploys on push; Root Directory:
+   `frontend/`).
 
-- Doctor registration from the frontend creates a **pending** account; an administrator must approve it before the doctor can log in as a doctor.
-- "Forgot password" issues a time-limited reset token (logged in development, emailed in production when mail is configured); it never reveals whether an email exists.
+## Accounts
+
+There are no sample accounts. Sign up with a real email address:
+
+1. **Register** with your name, email and password (min. 8 characters).
+2. You are redirected to the **Log in** page with a confirmation
+   message — log in with the same email and password.
+3. You land on your role dashboard (patient, doctor, or admin).
+
+- Doctor registration creates a **pending** account; an administrator
+  must approve it (Admin dashboard → Pending doctor approvals) before
+  the doctor can log in as a doctor.
+- "Forgot password" sends a Firebase password-reset email; it never
+  reveals whether an email exists.
+- Profile settings include photo upload (JPG/PNG/WebP, max 5 MB) stored
+  in Firebase Storage when configured; the photo updates in the header,
+  side menu and profile immediately.
+- Theme: Light / Dark / Automatic, remembered on the device.
+- Navigation: hamburger side menu (☰) plus a fixed bottom navigation
+  bar on dashboards.
+
+> The Spring Boot backend's `database/seed.sql` still contains fictional
+> seed rows (with BCrypt placeholder hashes) for **local backend testing
+> only**. Those seed logins are not frontend accounts and do not work
+> on the Vercel site — the Vercel frontend has no backend connected
+> unless you deploy one and set `VITE_API_URL` (see
+> [Deployment](#deployment)).
 
 ---
 
@@ -322,9 +353,9 @@ Error responses are JSON: `{ "timestamp", "status", "error", "message", "path" }
 Full step-by-step guide: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 Summary:
-1. **Frontend → Vercel:** import this repository, set Root Directory to `frontend/`, no build command (static), output directory `.`. Set `VITE_API_URL` / `MEDITRACK_API_URL` to the deployed backend URL. `vercel.json` rewrites all routes to the SPA so refreshing `/app.html` or deep links does not 404.
+1. **Frontend → Vercel:** import this repository, set Root Directory to `frontend/`, no build command (static), output directory `.`. Add your Firebase web config to `frontend/js/firebase-config.js` first — without it, sign-up / log-in show the Firebase setup message. Optionally set `VITE_API_URL` / `MEDITRACK_API_URL` to a deployed backend URL (only needed for MediTrack AI via the backend). `vercel.json` rewrites all routes to the SPA so refreshing `/app.html` or deep links does not 404.
 2. **Backend → Render / Railway:** deploy `backend/` as a Java 17 service (`mvn clean package`, run the jar). Set `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `FRONTEND_URL`, and (optionally) `AI_API_KEY` as host secrets. `SPRING_PROFILES_ACTIVE=prod`.
-3. **Database → managed MySQL** (e.g. Railway MySQL, PlanetScale-compatible MySQL, or Aiven). Apply `database/schema.sql`; apply `seed.sql` only for demo environments.
+3. **Database → managed MySQL** (e.g. Railway MySQL, PlanetScale-compatible MySQL, or Aiven). Apply `database/schema.sql`; apply `seed.sql` only for local testing environments.
 4. **CORS:** the backend allows only `FRONTEND_URL` (and `http://localhost:5173` / `http://localhost:8080` in dev). Verify with the checklist in `docs/DEPLOYMENT.md` before announcing any live link.
 
 > Vercel hosts the frontend only. It cannot run the Spring Boot server. The backend and database are deployed separately and connected via the API URL and CORS, as above.
@@ -344,9 +375,9 @@ Summary:
 
 ## Testing checklist
 
-Run through this with the three demo accounts (patient, doctor, admin) after every deploy:
+Run through this with real accounts (register a patient, a doctor, and an admin) after every deploy:
 
-- [ ] Register a new patient; log in and out; wrong password shows a clear error.
+- [ ] Register a new patient (Firebase); you are redirected to log in, then land on the patient dashboard. Wrong password shows a clear error.
 - [ ] Patient cannot open another patient's record or appointment (expect 403).
 - [ ] Doctor cannot open a patient they have no appointment/relationship with (expect 403).
 - [ ] Logged-out user cannot open `/app.html` dashboards (redirected to login).
@@ -372,9 +403,9 @@ Screenshots will be added here after the first verified deployment, captured fro
 ## Contributing
 
 1. Fork the repository, create a feature branch, and open a pull request.
-2. Keep fictional demo data fictional; never add real patient data, credentials, or API keys.
+2. Keep the local test seed fictional; never add real patient data, credentials, or API keys.
 3. Run `mvn test` in `backend/` and manually run the [testing checklist](#testing-checklist) before submitting.
 
 ## License
 
-MIT — see `LICENSE` (to be added on first release). Use of this software for real clinical care requires proper regulatory review, clinical validation, and a data-protection assessment; it is provided as a demonstration platform.
+MIT — see `LICENSE` (to be added on first release). Use of this software for real clinical care requires proper regulatory review, clinical validation, and a data-protection assessment; it is provided as a healthcare platform under development.
