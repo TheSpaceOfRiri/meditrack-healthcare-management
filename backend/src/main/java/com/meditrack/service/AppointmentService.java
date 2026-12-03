@@ -129,10 +129,10 @@ public class AppointmentService {
     public List<AppointmentDto> myAppointments(User user) {
         if (user.getRole() == Role.DOCTOR) {
             Doctor doctor = doctors.findByUserId(user.getId()).orElseThrow(() -> new ForbiddenException("Doctor profile not found."));
-            return appointments.findByDoctorIdOrderByAppointmentDateAscStartTimeAsc(doctor.getId()).stream().map(this::toDto).toList();
+            return appointments.findByDoctorIdOrderByAppointmentDateAscStartTimeAsc(doctor.getId()).stream().map(AppointmentService::toDto).toList();
         }
         Patient patient = patients.findByUserId(user.getId()).orElseThrow(() -> new ForbiddenException("Patient profile not found."));
-        return appointments.findByPatientIdOrderByAppointmentDateDescStartTimeDesc(patient.getId()).stream().map(this::toDto).toList();
+        return appointments.findByPatientIdOrderByAppointmentDateDescStartTimeDesc(patient.getId()).stream().map(AppointmentService::toDto).toList();
     }
 
     public List<LocalTime> availableSlots(Long doctorId, LocalDate date) {

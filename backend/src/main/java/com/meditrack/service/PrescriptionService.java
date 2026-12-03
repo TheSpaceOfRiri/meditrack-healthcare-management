@@ -1,7 +1,7 @@
 package com.meditrack.service;
 
-import com.github.librepdf.openpdf.text.*;
-import com.github.librepdf.openpdf.text.pdf.PdfWriter;
+import com.lowagie.text.*;
+import com.lowagie.text.pdf.PdfWriter;
 import com.meditrack.dto.PrescriptionDtos.*;
 import com.meditrack.exception.ForbiddenException;
 import com.meditrack.exception.ResourceNotFoundException;
@@ -69,7 +69,7 @@ public class PrescriptionService {
 
     public List<PrescriptionDto> forPatient(User user, Long patientId) {
         Patient patient = authorization.requireOwnPatient(user, patientId);
-        return prescriptions.findByPatientIdOrderByPrescriptionDateDesc(patient.getId()).stream().map(this::toDto).toList();
+        return prescriptions.findByPatientIdOrderByPrescriptionDateDesc(patient.getId()).stream().map(PrescriptionService::toDto).toList();
     }
 
     public PrescriptionDto get(User user, Long id) {

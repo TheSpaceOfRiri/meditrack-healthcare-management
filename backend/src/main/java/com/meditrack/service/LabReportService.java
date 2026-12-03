@@ -84,7 +84,7 @@ public class LabReportService {
 
     public List<LabReportDto> mine(User user) {
         Patient patient = authorization.requirePatient(user);
-        return labReports.findByPatientIdOrderByTestDateDesc(patient.getId()).stream().map(this::toDto).toList();
+        return labReports.findByPatientIdOrderByTestDateDesc(patient.getId()).stream().map(LabReportService::toDto).toList();
     }
 
     public LabReportDto get(User user, Long id) {
