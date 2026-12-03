@@ -1,17 +1,19 @@
 /* MediTrack Firebase web configuration.
- * HOW TO USE: create a Firebase project (see docs/FIREBASE_SETUP.md),
- * enable Email/Password sign-in, Firestore and Storage, then replace every
- * REPLACE-ME value below with your project's real web app config.
- * This file contains NO real credentials — the placeholders below are not
- * usable keys. Never commit a real config for a production project that
- * should stay private; Firebase web config is public-by-design, but keep
- * API keys for the backend (AI_API_KEY, DB passwords) out of this repo.
+ * Project: MediTrack (meditrack-3fd6f), web app: meditrack-web.
+ * Firebase web config values are public-by-design (they identify the
+ * project; security comes from Auth + Firestore/Storage rules, not from
+ * hiding the config). Never put backend secrets (AI_API_KEY, database
+ * passwords, JWT_SECRET) in this file or any frontend file.
+ * Cloud Storage is NOT enabled on this project (Spark plan) — profile
+ * photos stay in the browser session until Storage is added; see
+ * docs/FIREBASE_SETUP.md.
  */
 window.MEDITRACK_FIREBASE_CONFIG = {
-  apiKey: 'REPLACE-ME',
-  authDomain: 'REPLACE-ME.firebaseapp.com',
-  projectId: 'REPLACE-ME',
-  storageBucket: 'REPLACE-ME.appspot.com',
-  messagingSenderId: 'REPLACE-ME',
-  appId: 'REPLACE-ME'
+  apiKey: 'AIzaSyCIjFtm1oilbErSm6Qr_5CMBqmkWbWAY_Q',
+  authDomain: 'meditrack-3fd6f.firebaseapp.com',
+  projectId: 'meditrack-3fd6f',
+  storageBucket: 'meditrack-3fd6f.firebasestorage.app',
+  messagingSenderId: '910031860326',
+  appId: '1:910031860326:web:e1d58b1fa75aaf779133a7',
+  measurementId: 'G-5BBEP3L1WR'
 };
