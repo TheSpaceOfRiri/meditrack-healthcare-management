@@ -1,8 +1,9 @@
 # CareBridge Migration Plan — MediTrack → CareBridge
 
-**Status:** Plan approved by Rubida on 2026-12-04. Phase 0 implemented (foundations only —
-Flyway, CI, phantom endpoints, tests); pending CI verification — there is no JDK/Maven in this
-environment, so the backend was not compiled or tested locally.
+**Status:** Plan approved by Rubida on 2026-12-04. Phase 0 COMPLETE — CI green 2026-12-04
+(run #6, 3 tests passed). The backend had never been compiled before Phase 0; CI caught and
+the fixes below resolved 5 pre-existing compile/test faults. There is no JDK/Maven in this
+environment, so the backend is not compiled or tested locally — CI is the verification step.
 **Date:** 2026-12-04
 **Source project:** `TheSpaceOfRiri/meditrack-healthcare-management` (89 files), live at
 https://meditrack-healthcare-management.vercel.app/ (Firebase project `meditrack-3fd6f`)
@@ -455,7 +456,7 @@ the verified Firebase login flow. Revisit after Phase 4 if Rubida prefers it.
 **Rule for every phase:** finish the phase's verification checklist before starting the next one.
 No phase claims completion without a live check.
 
-### Phase 0 — Foundations (no user-facing change) — IMPLEMENTED 2026-12-04, pending CI verification
+### Phase 0 — Foundations (no user-facing change) — COMPLETE 2026-12-04 (CI green, run #6)
 - Backups (§6.4) done: branch/tag `meditrack-final` exists on GitHub at the last MediTrack
   commit; `database/schema.sql` + `seed.sql` copied to `database/meditrack-legacy/`.
 - **Firestore export NOT done — honest gap:** a Firestore export requires a Cloud Storage
@@ -480,9 +481,19 @@ No phase claims completion without a live check.
   owner/doctor/admin 200). The existing `contextLoads` test is kept (updated only to disable
   Flyway for H2).
 - **Not verified locally:** no JDK/Maven in this environment, so the backend was NOT compiled
-  and the tests were NOT run here. CI is the verification step — Phase 0 is not complete until
-  CI builds green.
-- **Exit:** `meditrack-final` tag exists ✓; CI builds green (pending); plan approved ✓ (2026-12-04).
+  and the tests were NOT run here. CI is the verification step.
+- **CI verification — green 2026-12-04 (run #6, 44s):** `mvn -B verify` passed, 3 tests run,
+  0 failures, 0 errors (MediTrackApplicationTests 1, AppointmentApiTests 2). Getting there took
+  5 runs and fixed 5 pre-existing faults the backend had carried uncompiled: an unclosed string
+  literal in `AiExplanationService`; wrong OpenPDF package imports (`com.github.librepdf.openpdf`
+  does not exist in 1.3.32 — it is `com.lowagie`); `this::toDto` bound references to static
+  `toDto` methods; `BaseColor`, which does not exist in OpenPDF 1.3.32 (replaced with
+  `java.awt.Color`); a lambda capturing the reassigned `rx` in `PrescriptionService.create`
+  (replaced with a for loop); and tests running with the MySQL dialect against H2, so no schema
+  was created (H2 dialect now set in both test classes). `.github/workflows/ci.yml` could not be
+  pushed via the GitHub API (workflow files need workflow permission) and was added through the
+  GitHub web UI instead.
+- **Exit:** `meditrack-final` branch exists ✓; CI builds green ✓ (run #6, 2026-12-04); plan approved ✓ (2026-12-04).
 
 ### Phase 1 — Identity & design system
 - Bubblegum Sans, pastel light / neon dark backgrounds, CSS variables, theme persistence; rewrite
