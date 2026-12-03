@@ -495,11 +495,25 @@ No phase claims completion without a live check.
   GitHub web UI instead.
 - **Exit:** `meditrack-final` branch exists ✓; CI builds green ✓ (run #6, 2026-12-04); plan approved ✓ (2026-12-04).
 
-### Phase 1 — Identity & design system
-- Bubblegum Sans, pastel light / neon dark backgrounds, CSS variables, theme persistence; rewrite
-  `index.html` landing + `style.css`; new CareBridge branding; responsive pass at desktop/tablet/
-  mobile. (Reference images needed for exact backgrounds.)
-- **Exit:** landing renders correctly at all three viewport sizes, both themes, no horizontal overflow.
+### Phase 1 — Identity & design system — IMPLEMENTED 2026-12-04, pending live visual verification
+- Bubblegum Sans throughout (Google Fonts), CSS variables for both themes sampled from the
+  supplied reference images, theme persistence (`meditrack-theme` localStorage key, unchanged
+  so `app.html`/`app.js` stay consistent); `index.html` landing + `style.css` rewritten with
+  CareBridge branding and tagline; backgrounds are the actual reference images
+  (`frontend/assets/bg-light.png`, 124 KB; `frontend/assets/bg-dark.jpg`, 141 KB — the dark
+  image downscaled 1732→1600 px and re-encoded JPEG q82 from 1.87 MB); responsive pass at
+  desktop/tablet/mobile with no fixed widths above 100% and `overflow-x: clip` safety net.
+  Discovery cards link to `app.html#booking` until real discovery pages arrive in Phase 3.
+- Verified locally 2026-12-04: CSS parses (191 rules, 0 errors, all `var()` refs resolve);
+  landing has no MediTrack/demo wording (only the invisible `meditrack-theme` key and the real
+  GitHub repo URL); all 54 `app.html` classes still covered (the 3 exceptions — `app-header`,
+  `auth-card`, `side-logout` — had no rules in the old CSS either); both background assets open
+  and valid; dark image visually checked after compression.
+- **Not yet done:** `app.html` copy still says "MediTrack" (title, login, side menu, footer) —
+  rebrand pass for the app shell is still open (Phase 1 scoped the rebrand to landing +
+  `style.css`; dashboards are Phase 5). Live visual check of the landing at all three viewport
+  sizes in both themes is the remaining exit step.
+- **Exit:** landing renders correctly at all three viewport sizes, both themes, no horizontal overflow (pending live check).
 
 ### Phase 2 — Multi-hospital data model (Firestore first, MySQL in parallel)
 - New collections/tables (§3); hospital + doctor-hospital + schedule/slot model; seed sample catalogue;
@@ -552,7 +566,7 @@ No phase claims completion without a live check.
 | **Concurrent booking races (Firestore)** | Double-booked slots on the live path | Slot documents + Firestore transactions for booking; backend slot check as the authority once the API is live; verify with a double-booking test in Phase 3. |
 | **Blaze/Storage still skipped** | No photo/lab uploads in Firebase; hospital verification documents have nowhere to go | Keep session-only fallback; decide in Phase 5 whether to upgrade to Blaze or use backend disk storage (with its restart-loss caveat). |
 | **Bubblegum Sans readability** | Playful font can hurt clinical readability/density | Strict type scale + line-height; use it for headings/brand first and validate body text legibility; keep a clean fallback. |
-| **Reference images missing** | Backgrounds are approximations, not the supplied designs | Ask Rubida to upload both images before Phase 1 finishes; tokens are provisional until then. |
+| **Reference images** | ~~Backgrounds are approximations, not the supplied designs~~ — resolved 2026-12-04: Rubida uploaded both images; Phase 1 uses them as the actual backgrounds and sampled the theme tokens from them. | Done. |
 | **Scope size** | 20 pages + 5 modules + OTP + AI is large; partial delivery risk | Phased plan with exit criteria; each phase leaves the live site working; no phase starts until the previous one is verified. |
 | **Seed/demo data confusion** | Fake providers could be mistaken for real ones | Sample catalogue clearly labelled; no fake fees presented as real; AI assistant grounded in real queries only. |
 | **Existing live accounts** | Rubida's real patient account + demo accounts must survive migration | Additive Firestore changes; explicit account handling in §3.4; demo accounts suspended only with agreement. |

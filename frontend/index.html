@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MediTrack — Smart Healthcare Management Platform</title>
-<meta name="description" content="MediTrack connects patients, doctors, and administrators: appointments, medical records, prescriptions, lab reports, and plain-language AI explanations.">
-<meta property="og:title" content="MediTrack — Smart Healthcare Management Platform">
+<title>CareBridge — One Platform. Every Hospital. Better Healthcare Access.</title>
+<meta name="description" content="CareBridge connects patients with hospitals, doctors, and diagnostic centres: search, compare, and book appointments, prescriptions, lab reports, and plain-language AI explanations.">
+<meta property="og:title" content="CareBridge — One Platform. Every Hospital. Better Healthcare Access.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563A6'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23A92B8F'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>
 /* Theme before paint: Light / Dark / Automatic, remembered on this device. */
 (function () {
@@ -24,27 +24,26 @@
 })();
 </script>
 </head>
-<body>
-<div class="topbar">Expert care, organised in one place · <a href="app.html#register">Create your free account →</a></div>
+<body class="landing">
+<div class="topbar">One platform. Every hospital. · <a href="app.html#register">Create your free account →</a></div>
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="index.html" aria-label="MediTrack home">
+    <a class="brand" href="index.html" aria-label="CareBridge home">
       <span class="brand-mark" aria-hidden="true">+</span>
-      <span class="brand-name">Medi<span>Track</span></span>
+      <span class="brand-name">Care<span>Bridge</span></span>
     </a>
     <nav class="main-nav" aria-label="Main navigation">
       <a href="index.html">Home</a>
-      <a href="#about">About</a>
-      <a href="#departments">Departments</a>
-      <a href="#doctors">Doctors</a>
-      <a href="#patients">Patients</a>
-      <a href="#blog">Blog</a>
-      <a href="#contact">Contact</a>
+      <a href="#discover">Find Hospitals</a>
+      <a href="#discover">Find Doctors</a>
+      <a href="#discover">Diagnostics</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
     </nav>
     <div class="header-actions">
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Change theme">🌙 Theme</button>
       <a class="btn btn-ghost" href="app.html#login">Log in</a>
-      <a class="btn btn-primary" href="app.html#register">Book Appointment →</a>
+      <a class="btn btn-primary" href="app.html#booking">Find Care →</a>
       <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
     </div>
   </div>
@@ -53,34 +52,41 @@
 <main>
   <!-- HERO -->
   <section class="hero">
-    <div class="container hero-grid">
-      <div>
-        <p class="eyebrow">Your health, our priority</p>
-        <h1>Expert Care<br>for a <em>Healthier</em><br>Tomorrow</h1>
-        <p class="lead">Compassionate care, advanced technology, and a dedicated team — all for a healthier, happier you.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="app.html#register">Book an Appointment →</a>
-          <a class="btn btn-outline btn-lg" href="app.html#booking">Find a Doctor</a>
-        </div>
-        <div class="trust-row">
-          <span>👥 50,000+ Patients</span>
-          <span>🕐 24/7 Emergency Care</span>
-          <span>✓ Accredited</span>
-        </div>
+    <div class="container">
+      <p class="eyebrow">One platform. Every hospital.</p>
+      <h1>One Platform.<br>Every Hospital.<br><em>Better Healthcare Access.</em></h1>
+      <p class="lead">Search hospitals, doctors, and diagnostic tests — compare, book, and manage your care in one place.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="app.html#booking">Find a Hospital →</a>
+        <a class="btn btn-outline btn-lg" href="app.html#booking">Find a Doctor</a>
       </div>
-      <div class="hero-media">
-        <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&q=80" alt="Doctor caring for a young patient" loading="eager">
-        <div class="hero-float"><strong>♥ World-Class Care</strong><p>Modern facilities. Experienced specialists.</p></div>
+      <div class="trust-row">
+        <span>🔍 Search hospitals, doctors &amp; tests</span>
+        <span>📅 Book appointments online</span>
+        <span>🛡️ Your records stay private</span>
       </div>
     </div>
   </section>
 
-  <!-- DEPARTMENTS -->
-  <section class="section" id="departments">
+  <!-- DISCOVERY -->
+  <section class="section" id="discover">
     <div class="container">
       <div class="section-head">
-        <div><h2 class="section-title">Our Departments</h2><p class="section-sub">Comprehensive care for every stage of life.</p></div>
-        <a href="app.html#booking">View All Departments →</a>
+        <div><h2 class="section-title">Find your care</h2><p class="section-sub">Start with what you need — a hospital, a doctor, or a diagnostic test.</p></div>
+      </div>
+      <div class="discover-grid">
+        <a class="discover-card" href="app.html#booking"><div class="icon">🏥</div><h3>Find Hospitals</h3><p>Browse hospitals and diagnostic centres in one place.</p><span class="go">Explore hospitals →</span></a>
+        <a class="discover-card" href="app.html#booking"><div class="icon">🩺</div><h3>Find Doctors</h3><p>Search doctors by name or specialty and book a slot that suits you.</p><span class="go">Explore doctors →</span></a>
+        <a class="discover-card" href="app.html#booking"><div class="icon">🔬</div><h3>Diagnostics &amp; Tests</h3><p>Find diagnostic tests and the centres that offer them.</p><span class="go">Explore tests →</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECIALTIES -->
+  <section class="section section-alt" id="specialties">
+    <div class="container">
+      <div class="section-head">
+        <div><h2 class="section-title">Browse by specialty</h2><p class="section-sub">Common specialties — pick one to start booking.</p></div>
       </div>
       <div class="dept-grid" id="deptGrid">
         <a class="dept-tile" href="app.html#booking"><div class="icon">❤️</div>Cardiology</a>
@@ -95,106 +101,26 @@
     </div>
   </section>
 
-  <!-- HOSPITAL + STATS -->
-  <section class="section section-alt" id="about">
-    <div class="container stats-band">
-      <div>
-        <p class="eyebrow">Advanced. Compassionate. Trusted.</p>
-        <h2 class="section-title">A Hospital Built Around You</h2>
-        <p class="muted">World-class infrastructure with a human touch — exceptional healthcare for individuals and families.</p>
-        <a class="btn btn-primary" href="#about">About Our Hospital →</a>
-      </div>
-      <div class="stats-img"><img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1000&q=80" alt="Modern hospital building" loading="lazy"></div>
-      <div class="stats-grid">
-        <div><div class="stat-num">50K+</div><div class="stat-label">Patients Treated</div></div>
-        <div><div class="stat-num">100+</div><div class="stat-label">Expert Doctors</div></div>
-        <div><div class="stat-num">15+</div><div class="stat-label">Specialized Departments</div></div>
-        <div><div class="stat-num">24/7</div><div class="stat-label">Emergency Support</div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- DOCTORS + EMERGENCY -->
-  <section class="section" id="doctors">
-    <div class="container panel-grid">
-      <div class="panel panel-light">
-        <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=1000&q=80" alt="Experienced doctor" loading="lazy">
-        <div class="panel-content">
-          <h2>Experienced Doctors, Exceptional Care</h2>
-          <p>Our team of specialists is committed to your well-being.</p>
-          <a class="btn btn-primary" href="app.html#booking">Meet Our Doctors →</a>
-        </div>
-      </div>
-      <div class="panel panel-dark">
-        <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1000&q=80" alt="Emergency entrance at night" loading="lazy" style="opacity:.35">
-        <div class="panel-content">
-          <p class="eyebrow">🕐 24/7</p>
-          <h2>Emergency Care When You Need It Most</h2>
-          <p>Our emergency team is always ready to provide fast, reliable, and life-saving care.</p>
-          <a class="btn btn-light" href="#contact">View Emergency Services →</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- WHY CHOOSE -->
-  <section class="section section-alt">
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how">
     <div class="container">
       <div class="section-head">
-        <div><h2 class="section-title">Why Choose MediTrack</h2><p class="section-sub">More than a hospital — a partner in your health journey.</p></div>
-        <a href="#about">Learn More →</a>
+        <div><h2 class="section-title">How CareBridge works</h2><p class="section-sub">Three steps from searching to seeing your doctor.</p></div>
       </div>
-      <div class="why-grid">
-        <article class="card"><div class="icon">👥</div><h3>Patient-Centric Approach</h3><p class="muted">Your comfort and well-being come first.</p></article>
-        <article class="card"><div class="icon">⚙️</div><h3>Advanced Technology</h3><p class="muted">Modern facilities for accurate diagnosis.</p></article>
-        <article class="card"><div class="icon">🩺</div><h3>Expert Medical Team</h3><p class="muted">Highly qualified and experienced specialists.</p></article>
-        <article class="card"><div class="icon">🛡️</div><h3>Affordable &amp; Transparent</h3><p class="muted">Quality care that's accessible to everyone.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <!-- STORIES + BOOK -->
-  <section class="section" id="patients">
-    <div class="container testi-grid">
-      <article class="card testi-card">
-        <h2 class="section-title">Real Stories, Real Impact</h2>
-        <p class="muted">Hear from our patients who trust us with their health.</p>
-        <blockquote style="margin:12px 0 0">“The care I received at MediTrack was exceptional. The doctors and staff were kind, professional, and truly cared about my well-being.”</blockquote>
-        <p style="margin-top:12px"><strong>A MediTrack patient</strong> <span class="stars">★★★★★</span></p>
-      </article>
-      <div class="panel panel-light">
-        <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1000&q=80" alt="Bright hospital reception" loading="lazy" style="opacity:.45">
-        <div class="panel-content">
-          <p class="eyebrow">Your health matters</p>
-          <h2>Book Your Appointment Today</h2>
-          <p>Take the first step towards a healthier tomorrow.</p>
-          <a class="btn btn-primary" href="app.html#register">Book Appointment →</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- BLOG -->
-  <section class="section section-alt" id="blog">
-    <div class="container">
-      <div class="section-head">
-        <div><h2 class="section-title">Latest from Our Blog</h2><p class="section-sub">Health tips, stories, and updates.</p></div>
-        <a href="#blog">View All Posts →</a>
-      </div>
-      <div class="blog-grid">
-        <article class="card blog-card"><img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80" alt="Doctor reviewing results on a tablet" loading="lazy"><div><h3>Understanding your lab results</h3><p class="muted">What each test measures — in plain language.</p></div></article>
-        <article class="card blog-card"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=800&q=80" alt="Healthy living" loading="lazy"><div><h3>Small habits, healthier heart</h3><p class="muted">Everyday steps that make a real difference.</p></div></article>
-        <article class="card blog-card"><img src="https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?auto=format&fit=crop&w=800&q=80" alt="Doctor with patient" loading="lazy"><div><h3>When to see a specialist</h3><p class="muted">Signs worth booking an appointment for.</p></div></article>
+      <div class="steps-grid">
+        <article class="step-card"><div class="step-num">1</div><h3>Search</h3><p>Find a hospital, doctor, or test that fits your needs.</p></article>
+        <article class="step-card"><div class="step-num">2</div><h3>Book</h3><p>Pick a time slot and confirm your appointment.</p></article>
+        <article class="step-card"><div class="step-num">3</div><h3>Manage</h3><p>Track appointments, prescriptions, and lab reports from your dashboard.</p></article>
       </div>
     </div>
   </section>
 
   <!-- FAQ -->
-  <section class="section" id="faq">
+  <section class="section section-alt" id="faq">
     <div class="container narrow">
       <h2 class="section-title" style="text-align:center">Frequently asked questions</h2>
       <details><summary>Is my medical information private?</summary><p>Yes. Role-based access is enforced on the server. Patients see only their own records; doctors see only patients they are authorized to view; admins do not get unrestricted access, and sensitive access is logged.</p></details>
-      <details><summary>Does MediTrack AI diagnose me?</summary><p>No. MediTrack AI explains lab reports in simple language. It does not diagnose, prescribe, or recommend changing medication. If results look urgent, it advises prompt medical attention.</p></details>
+      <details><summary>Does CareBridge AI diagnose me?</summary><p>No. CareBridge AI explains lab reports in simple language. It does not diagnose, prescribe, or recommend changing medication. If results look urgent, it advises prompt medical attention.</p></details>
       <details><summary>How do I create an account?</summary><p>Register with your email on the sign-up page, then log in with the same email and password to reach your dashboard.</p></details>
       <details><summary>Can I cancel or reschedule?</summary><p>Yes, from your dashboard. Both you and your doctor are notified.</p></details>
       <details><summary>What file types can I upload?</summary><p>PDF, JPG, JPEG, and PNG lab reports, up to 10 MB per file.</p></details>
@@ -204,7 +130,7 @@
   <!-- CTA -->
   <section class="container">
     <div class="cta-band">
-      <h2>Ready to feel better?</h2>
+      <h2>Ready to find your care?</h2>
       <p>Create your account and book your first appointment today.</p>
       <div class="hero-actions" style="justify-content:center"><a class="btn btn-light btn-lg" href="app.html#register">Create an account</a><a class="btn btn-outline-light btn-lg" href="app.html#login">Log in</a></div>
     </div>
@@ -213,12 +139,12 @@
 
 <footer class="site-footer" id="contact">
   <div class="container footer-grid">
-    <div><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">+</span><span class="brand-name">Medi<span>Track</span></span></a><p class="muted">Smart Healthcare Management Platform.</p></div>
-    <nav aria-label="Footer"><h3>Platform</h3><a href="#departments">Departments</a><a href="#doctors">Doctors</a><a href="app.html#login">Log in</a><a href="app.html#register">Register</a></nav>
-    <nav aria-label="Resources"><h3>Resources</h3><a href="https://github.com/TheSpaceOfRiri/meditrack-healthcare-management">GitHub repository</a><a href="#blog">Blog</a><a href="#faq">FAQ</a></nav>
-    <div><h3>Contact</h3><p class="muted">Support: support@meditrack.example<br>Hours: Mon–Fri, 9:00–17:00<br>For medical emergencies, contact your local emergency services — not this platform.</p></div>
+    <div><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">+</span><span class="brand-name">Care<span>Bridge</span></span></a><p class="muted">One Platform. Every Hospital. Better Healthcare Access.</p></div>
+    <nav aria-label="Footer"><h3>Platform</h3><a href="#discover">Find Hospitals</a><a href="#discover">Find Doctors</a><a href="#discover">Diagnostics</a><a href="app.html#login">Log in</a><a href="app.html#register">Register</a></nav>
+    <nav aria-label="Resources"><h3>Resources</h3><a href="https://github.com/TheSpaceOfRiri/meditrack-healthcare-management">GitHub repository</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+    <div><h3>Contact</h3><p class="muted">For medical emergencies, contact your local emergency services — not this platform.</p></div>
   </div>
-  <div class="container footer-bottom"><span>© 2026 MediTrack.</span><span><a href="#faq">Privacy</a> · <a href="#faq">Safety</a></span></div>
+  <div class="container footer-bottom"><span>© 2026 CareBridge.</span><span><a href="#faq">Privacy</a> · <a href="#faq">Safety</a></span></div>
 </footer>
 
 <script>
@@ -234,9 +160,9 @@
   function applyTheme(t) {
     try { localStorage.setItem('meditrack-theme', t); } catch (e) {}
     document.documentElement.setAttribute('data-theme', t);
-    btn.textContent = labels[t] + ' Theme';
+    btn.textContent = labels[t];
   }
-  try { btn.textContent = labels[localStorage.getItem('meditrack-theme') || 'auto'] + ' Theme'; } catch (e) {}
+  try { btn.textContent = labels[localStorage.getItem('meditrack-theme') || 'auto']; } catch (e) {}
   btn.addEventListener('click', function () {
     var cur = 'auto';
     try { cur = localStorage.getItem('meditrack-theme') || 'auto'; } catch (e) {}
