@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -42,6 +43,19 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ForbiddenException.class)
     public ResponseEntity<Map<String, Object>> forbidden(ForbiddenException e, HttpServletRequest req) {
         return body(HttpStatus.FORBIDDEN, e.getMessage(), req);
+    }
+
+    /**
+     * A @PreAuthorize denial (Spring Security 6 throws
+     * AuthorizationDeniedException, a subclass of AccessDeniedException)
+     * is raised inside the DispatcherServlet, after the security filter
+     * chain has finished — so the filter chain's access-denied handler
+     * never sees it. Without this handler it fell through to the generic
+     * 500 below; a denied role is a 403, not a server error.
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String, Object>> accessDenied(AccessDeniedException e, HttpServletRequest req) {
+        return body(HttpStatus.FORBIDDEN, "You do not have permission to access this resource.", req);
     }
 
     @ExceptionHandler(EmailNotConfiguredException.class)

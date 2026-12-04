@@ -14,6 +14,7 @@ import com.meditrack.repository.SpecializationRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -325,7 +326,8 @@ public class AiDiscoveryService {
             Matcher m = p.matcher(lower);
             while (m.find()) {
                 try {
-                    BigDecimal value = new BigDecimal(m.group(1).replace(",", ""));
+                    BigDecimal value = new BigDecimal(m.group(1).replace(",", ""))
+                            .setScale(2, RoundingMode.HALF_UP);
                     if (min == null || value.compareTo(min) < 0) min = value;
                 } catch (NumberFormatException ignored) {
                     // A matched group that is not a number is ignored.
