@@ -13,6 +13,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     List<Appointment> findByPatientIdOrderByAppointmentDateDescStartTimeDesc(Long patientId);
     List<Appointment> findByDoctorIdOrderByAppointmentDateAscStartTimeAsc(Long doctorId);
     List<Appointment> findByDoctorIdAndAppointmentDateOrderByStartTimeAsc(Long doctorId, LocalDate date);
+    List<Appointment> findByHospitalIdOrderByAppointmentDateDescStartTimeDesc(Long hospitalId);
     List<Appointment> findByDoctorUserEmailOrderByAppointmentDateAscStartTimeAsc(String email);
     boolean existsByDoctorIdAndPatientId(Long doctorId, Long patientId);
     long countByStatus(AppointmentStatus status);

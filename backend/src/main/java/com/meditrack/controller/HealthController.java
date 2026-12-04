@@ -11,6 +11,6 @@ import java.util.Map;
 public class HealthController {
     @GetMapping("/health")
     public Map<String, String> health() {
-        return Map.of("status", "UP", "service", "MediTrack API");
+        return Map.of("status", "UP", "service", "CareBridge API");
     }
 }

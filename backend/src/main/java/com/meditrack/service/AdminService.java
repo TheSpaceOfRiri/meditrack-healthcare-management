@@ -53,7 +53,7 @@ public class AdminService {
         doctor.setStatus(DoctorStatus.APPROVED);
         doctors.save(doctor);
         notifications.notify(doctor.getUser(), "Doctor account approved",
-                "Your MediTrack doctor account has been approved. You can now accept appointments.", "ACCOUNT");
+                "Your CareBridge doctor account has been approved. You can now accept appointments.", "ACCOUNT");
         return toDto(doctor);
     }
 
@@ -63,7 +63,7 @@ public class AdminService {
         doctor.setStatus(DoctorStatus.SUSPENDED);
         doctors.save(doctor);
         notifications.notify(doctor.getUser(), "Doctor account suspended",
-                "Your MediTrack doctor account has been suspended. Please contact support.", "ACCOUNT");
+                "Your CareBridge doctor account has been suspended. Please contact support.", "ACCOUNT");
         return toDto(doctor);
     }
 

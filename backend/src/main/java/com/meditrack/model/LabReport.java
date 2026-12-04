@@ -42,6 +42,11 @@ public class LabReport {
     @Column(nullable = false)
     private long fileSizeBytes;
 
+    /** The booked diagnostic service this report belongs to, if any. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "diagnostic_service_id")
+    private DiagnosticService diagnosticService;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -65,5 +70,7 @@ public class LabReport {
     public void setContentType(String contentType) { this.contentType = contentType; }
     public long getFileSizeBytes() { return fileSizeBytes; }
     public void setFileSizeBytes(long fileSizeBytes) { this.fileSizeBytes = fileSizeBytes; }
+    public DiagnosticService getDiagnosticService() { return diagnosticService; }
+    public void setDiagnosticService(DiagnosticService diagnosticService) { this.diagnosticService = diagnosticService; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

@@ -14,8 +14,8 @@
     <groupId>com.meditrack</groupId>
     <artifactId>meditrack</artifactId>
     <version>1.0.0</version>
-    <name>MediTrack — Smart Healthcare Management Platform</name>
-    <description>Full-stack healthcare management platform: appointments, EMR, prescriptions, lab reports, MediTrack AI.</description>
+    <name>CareBridge — Multi-Hospital Discovery and Booking Platform</name>
+    <description>Multi-hospital discovery and booking platform: hospitals, doctors, diagnostics, appointments, EMR, prescriptions, lab reports, CareBridge AI.</description>
 
     <properties>
         <java.version>17</java.version>
@@ -82,6 +82,28 @@
             <groupId>com.github.librepdf</groupId>
             <artifactId>openpdf</artifactId>
             <version>${openpdf.version}</version>
+        </dependency>
+        <!-- Firebase Admin SDK (CareBridge Phase 4): server-side user
+             management for OTP password reset. Initialised lazily from
+             env vars — the app must start without a service account. -->
+        <dependency>
+            <groupId>com.google.firebase</groupId>
+            <artifactId>firebase-admin</artifactId>
+            <version>9.12.0</version>
+        </dependency>
+        <!-- SendGrid (CareBridge Phase 4): OTP email delivery, free tier.
+             The client is only constructed when a key is configured. -->
+        <dependency>
+            <groupId>com.sendgrid</groupId>
+            <artifactId>sendgrid-java</artifactId>
+            <version>4.10.3</version>
+        </dependency>
+        <!-- Spring Mail starter (kept for the existing mail properties;
+             OTP delivery itself goes through SendGrid, see EmailSender). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+            <version>3.3.5</version>
         </dependency>
         <!-- OpenAPI / Swagger UI -->
         <dependency>

@@ -25,6 +25,17 @@ public class Notification {
     @Column(nullable = false)
     private boolean read = false;
 
+    /** Hospital this notification concerns, if any. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "hospital_id")
+    private Hospital hospital;
+
+    /** Deep-link target, e.g. relatedType "APPOINTMENT" + relatedId 12. */
+    @Column(length = 30)
+    private String relatedType;
+
+    private Long relatedId;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -40,5 +51,11 @@ public class Notification {
     public void setType(String type) { this.type = type; }
     public boolean isRead() { return read; }
     public void setRead(boolean read) { this.read = read; }
+    public Hospital getHospital() { return hospital; }
+    public void setHospital(Hospital hospital) { this.hospital = hospital; }
+    public String getRelatedType() { return relatedType; }
+    public void setRelatedType(String relatedType) { this.relatedType = relatedType; }
+    public Long getRelatedId() { return relatedId; }
+    public void setRelatedId(Long relatedId) { this.relatedId = relatedId; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

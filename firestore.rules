@@ -1,0 +1,305 @@
+// ============================================================================
+// CareBridge Firestore rules — Phase 2 (2026-12-04).
+//
+// Hospital-level isolation (plan §3.3 / §4). Platform admins see all;
+// hospital admins see only their own hospital; doctors see only their
+// hospitals' patients; patients see only their own records.
+//
+// *** THESE RULES LIVE IN THE REPO ONLY — THEY ARE NOT PUBLISHED. ***
+// Publishing is a separate parent step, only after testing in the Firebase
+// emulator / rules playground and a per-role sign-in check:
+//   firebase deploy --only firestore:rules
+// Until then the currently published rules stay in force.
+//
+// Notes / known limitations (to be closed in later phases):
+// - Doctor access to prescriptions / labReports / medicalRecords relies on
+//   a denormalized `doctorIds` list on each record (the treating doctors'
+//   Firebase UIDs). The frontend/backend must populate it when a record is
+//   shared with a doctor; until then, only the patient and the platform
+//   admin can read those records. This replaces the old pattern where the
+//   doctor dashboard queried ALL lab reports / patients.
+// - appointments store patientId / doctorId as the Firebase Auth UIDs of
+//   the patient / doctor (as written by frontend/js/app.js today).
+// - Hospital admins are identified by their users doc: role ==
+//   'HOSPITAL_ADMIN' and hospitalId == the hospital they administer.
+//   Platform-admin assignment of hospital admins (setting that field) is
+//   a Phase 5 flow; until then the field is set by the migration/admin.
+// - Slot booking writes by patients (marking a slot BOOKED) are allowed
+//   only as a narrow claim: AVAILABLE -> BOOKED, claim fields only, and
+//   bookedBy must be the caller (see the appointmentSlots rule). The
+//   booking transaction never queries appointments, so it never reads
+//   another patient's appointment.
+// ============================================================================
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -- helpers -------------------------------------------------------------
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function callerDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function hasCallerDoc() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function callerRole() {
+      return hasCallerDoc() ? callerDoc().data.get('role', '') : '';
+    }
+
+    function isPlatformAdmin() {
+      return callerRole() == 'PLATFORM_ADMIN';
+    }
+
+    // Hospital admin of one specific hospital.
+    function isHospitalAdmin(hospitalId) {
+      return callerRole() == 'HOSPITAL_ADMIN'
+        && callerDoc().data.get('hospitalId', null) == hospitalId;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    // The hospital that owns a doctor-hospital affiliation document.
+    function hospitalIdForDoctorHospital(doctorHospitalId) {
+      return get(/databases/$(database)/documents/doctorHospitals/$(doctorHospitalId)).data.get('hospitalId', null);
+    }
+
+    // The hospital that owns a schedule (via its doctor-hospital link).
+    function hospitalIdForSchedule(scheduleId) {
+      let sched = get(/databases/$(database)/documents/schedules/$(scheduleId)).data;
+      return hospitalIdForDoctorHospital(sched.get('doctorHospitalId', ''));
+    }
+
+    // The hospital that owns a diagnostic centre.
+    function hospitalIdForCentre(centreId) {
+      return get(/databases/$(database)/documents/diagnosticCentres/$(centreId)).data.get('hospitalId', null);
+    }
+
+    // -- public discovery: readable by any signed-in user -------------------
+    // Hospitals and diagnostic centres: anyone signed in may read them;
+    // only a platform admin may create one; only a platform admin or the
+    // owning hospital's admin may update / delete it.
+    match /hospitals/{hospitalId} {
+      allow read: if signedIn();
+      allow create: if isPlatformAdmin();
+      allow update, delete: if isPlatformAdmin() || isHospitalAdmin(hospitalId);
+    }
+
+    match /diagnosticCentres/{centreId} {
+      allow read: if signedIn();
+      allow create: if isPlatformAdmin();
+      allow update, delete: if isPlatformAdmin()
+        || (resource.data.get('hospitalId', null) != null
+            && isHospitalAdmin(resource.data.get('hospitalId', null)));
+    }
+
+    // Test catalogue: readable by all signed in; writable by platform admin only.
+    match /diagnosticTests/{testId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isPlatformAdmin();
+    }
+
+    // Priced test offerings: readable by all signed in; writable by the
+    // platform admin or the hospital admin of the centre's hospital.
+    match /diagnosticServices/{serviceId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isPlatformAdmin()
+        || (request.resource.data.get('diagnosticCentreId', null) != null
+            && hospitalIdForCentre(request.resource.data.get('diagnosticCentreId', '')) != null
+            && isHospitalAdmin(hospitalIdForCentre(request.resource.data.get('diagnosticCentreId', ''))));
+    }
+
+    // Doctor-hospital affiliations: readable by all signed in (discovery
+    // needs them); writable by a platform admin, or by the hospital admin
+    // of the hospital the affiliation belongs to (Phase 5). An update may
+    // not move an affiliation to another hospital; delete reads the
+    // existing doc because request.resource is null on delete.
+    match /doctorHospitals/{linkId} {
+      allow read: if signedIn();
+      allow create: if isPlatformAdmin()
+        || isHospitalAdmin(request.resource.data.get('hospitalId', ''));
+      allow update: if isPlatformAdmin()
+        || (isHospitalAdmin(resource.data.get('hospitalId', ''))
+            && request.resource.data.get('hospitalId', '') == resource.data.get('hospitalId', ''));
+      allow delete: if isPlatformAdmin()
+        || isHospitalAdmin(resource.data.get('hospitalId', ''));
+    }
+
+    // Schedules and slots: readable by all signed in (discovery +
+    // availability); writable only by a platform admin or the hospital
+    // admin of the hospital the schedule belongs to.
+    match /schedules/{scheduleId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isPlatformAdmin()
+        || isHospitalAdmin(hospitalIdForDoctorHospital(request.resource.data.get('doctorHospitalId', '')));
+    }
+
+    match /appointmentSlots/{slotId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isPlatformAdmin()
+        || isHospitalAdmin(hospitalIdForSchedule(request.resource.data.get('scheduleId', '')));
+      // A signed-in user may CLAIM one AVAILABLE slot for their own
+      // booking: only the AVAILABLE -> BOOKED transition, only the claim
+      // fields, and the claim must name the caller as bookedBy. The
+      // booking transaction in frontend/js/app.js relies on this claim
+      // as the double-booking lock: two concurrent claims on the same
+      // slot contend inside the transaction and only one wins. The
+      // transaction never reads appointments, so no other patient's
+      // appointment is ever exposed to the booker. A hospital admin can
+      // release a wrongly claimed slot with their normal update right.
+      allow update: if signedIn()
+        && resource.data.status == 'AVAILABLE'
+        && request.resource.data.status == 'BOOKED'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'bookedBy', 'bookedAt'])
+        && request.resource.data.bookedBy == request.auth.uid;
+    }
+
+    // -- users ---------------------------------------------------------------
+    // A user doc is readable by its owner or a platform admin, and
+    // writable only by its owner. (Platform-admin role assignment is a
+    // Phase 5 flow and will widen the write rule then.)
+    // A hospital admin may additionally read DOCTOR-role user docs, so the
+    // hospital-admin dashboard can show its doctors' names: a doctor's
+    // doc holds professional directory information only, never patient
+    // medical data. There is deliberately NO matching doctor-reads-patient
+    // clause: a doctor sees a patient's name from the appointment doc
+    // itself (patientName), and patient docs stay owner/platform-admin
+    // only. A hospital admin likewise cannot read patient docs.
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isPlatformAdmin()
+        || (callerRole() == 'HOSPITAL_ADMIN' && resource.data.get('role', '') == 'DOCTOR');
+      allow write: if isOwner(userId);
+    }
+
+    // -- appointments ----------------------------------------------------------
+    // Readable / writable only by the patient, the doctor, the owning
+    // hospital's admin, or a platform admin. Deletion is platform-admin only.
+    match /appointments/{appointmentId} {
+      allow read: if isOwner(resource.data.get('patientId', ''))
+        || isOwner(resource.data.get('doctorId', ''))
+        || (resource.data.get('hospitalId', null) != null
+            && isHospitalAdmin(resource.data.get('hospitalId', null)))
+        || isPlatformAdmin();
+      allow create, update: if isOwner(request.resource.data.get('patientId', ''))
+        || isOwner(request.resource.data.get('doctorId', ''))
+        || (request.resource.data.get('hospitalId', null) != null
+            && isHospitalAdmin(request.resource.data.get('hospitalId', null)))
+        || isPlatformAdmin();
+      allow delete: if isPlatformAdmin();
+    }
+
+    // -- clinical records ------------------------------------------------------
+    // Patient-only, plus a platform admin, plus any treating doctor listed
+    // in the record's denormalized doctorIds list (see header note).
+    // Nobody else — including hospital admins — may read clinical records.
+    match /prescriptions/{recordId} {
+      allow read: if isOwner(resource.data.get('patientId', ''))
+        || isPlatformAdmin()
+        || (signedIn() && request.auth.uid in resource.data.get('doctorIds', []));
+      allow create, update: if isOwner(request.resource.data.get('patientId', ''))
+        || isPlatformAdmin()
+        || (signedIn() && request.auth.uid in request.resource.data.get('doctorIds', []));
+      allow delete: if isPlatformAdmin();
+    }
+
+    match /labReports/{recordId} {
+      allow read: if isOwner(resource.data.get('patientId', ''))
+        || isPlatformAdmin()
+        || (signedIn() && request.auth.uid in resource.data.get('doctorIds', []));
+      allow create, update: if isOwner(request.resource.data.get('patientId', ''))
+        || isPlatformAdmin()
+        || (signedIn() && request.auth.uid in request.resource.data.get('doctorIds', []));
+      allow delete: if isPlatformAdmin();
+    }
+
+    match /medicalRecords/{recordId} {
+      allow read: if isOwner(resource.data.get('patientId', ''))
+        || isPlatformAdmin()
+        || (signedIn() && request.auth.uid in resource.data.get('doctorIds', []));
+      allow create, update: if isOwner(request.resource.data.get('patientId', ''))
+        || isPlatformAdmin()
+        || (signedIn() && request.auth.uid in request.resource.data.get('doctorIds', []));
+      allow delete: if isPlatformAdmin();
+    }
+
+    // -- reviews ---------------------------------------------------------------
+    // Readable by all signed-in users. Only the author patient may create
+    // one (authorId must be their own uid); only the author or a platform
+    // admin may edit or delete it.
+    match /reviews/{reviewId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.get('authorId', '') == request.auth.uid;
+      allow update, delete: if isOwner(resource.data.get('authorId', ''))
+        || isPlatformAdmin();
+    }
+
+    // -- saved providers ---------------------------------------------------------
+    match /savedProviders/{saveId} {
+      allow read: if isOwner(resource.data.get('patientId', ''));
+      allow create: if signedIn()
+        && request.resource.data.get('patientId', '') == request.auth.uid;
+      allow update, delete: if isOwner(resource.data.get('patientId', ''));
+    }
+
+    // -- notifications -----------------------------------------------------------
+    // Owner-only.
+    match /notifications/{notificationId} {
+      allow read, update: if isOwner(resource.data.get('userId', ''));
+      allow create: if signedIn()
+        && request.resource.data.get('userId', '') == request.auth.uid;
+      allow delete: if isOwner(resource.data.get('userId', ''))
+        || isPlatformAdmin();
+    }
+
+    // -- hospital documents ------------------------------------------------------
+    // Writable only by the owning hospital's admin or a platform admin;
+    // readable by those two only.
+    match /hospitalDocuments/{documentId} {
+      allow read: if isPlatformAdmin()
+        || isHospitalAdmin(resource.data.get('hospitalId', ''));
+      allow create, update, delete: if isPlatformAdmin()
+        || isHospitalAdmin(request.resource.data.get('hospitalId', ''));
+    }
+
+    // -- hospital admins ---------------------------------------------------------
+    // Readable by a platform admin, the admin themself, or the admin of
+    // that hospital; writable only by a platform admin.
+    match /hospitalAdmins/{adminId} {
+      allow read: if isPlatformAdmin()
+        || isOwner(resource.data.get('userId', ''))
+        || isHospitalAdmin(resource.data.get('hospitalId', ''));
+      allow create, update, delete: if isPlatformAdmin();
+    }
+
+    // -- audit logs --------------------------------------------------------------
+    // Platform-admin read-only. Nobody — not even a platform admin — may
+    // write audit logs from a client.
+    match /auditLogs/{logId} {
+      allow read: if isPlatformAdmin();
+      allow write: if false;
+    }
+
+    // -- OTP verifications ---------------------------------------------------------
+    // SERVER-SIDE ONLY. OTP codes (even hashed) must never be readable or
+    // writable from a client: verification runs through the backend OTP
+    // service (Phase 4) using the Admin SDK. All client access is denied.
+    match /otpVerifications/{otpId} {
+      allow read, write: if false;
+    }
+
+    // -- default deny --------------------------------------------------------------
+    // Anything not matched above is denied.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,4 +1,4 @@
-/* MediTrack API client for the optional self-hosted Spring Boot backend.
+/* CareBridge API client for the optional self-hosted Spring Boot backend.
  * The Vercel frontend's primary auth is Firebase (see js/firebase-config.js
  * and js/app.js). This client is used only when window.MEDITRACK_API_URL is
  * set to a deployed Spring Boot API — e.g. http://localhost:8080/api
@@ -84,6 +84,12 @@
     });
   }
 
+  function qs(params) {
+    if (!params) return '';
+    var q = Object.keys(params).filter(function (k) { return params[k] !== '' && params[k] != null; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
+    return q ? '?' + q : '';
+  }
+
   var api = {
     baseUrl: API_URL,
     getToken: getToken, setToken: setToken, getUser: getUser, setUser: setUser,
@@ -95,6 +101,15 @@
     resetPassword: function (token, newPassword) { return request('/auth/reset-password', { method: 'POST', body: { token: token, newPassword: newPassword } }); },
     logout: function () { setToken(null); setUser(null); return Promise.resolve(); },
 
+    /* CareBridge OTP email verification (Phase 4). When the backend is not
+     * reachable or answers 503, callers must show the not-configured state —
+     * never pretend a code was sent. No response ever contains the code. */
+    sendOtp: function (email, purpose) { return request('/auth/send-otp', { method: 'POST', body: { email: email, purpose: purpose } }); },
+    verifyOtp: function (email, purpose, code) { return request('/auth/verify-otp', { method: 'POST', body: { email: email, purpose: purpose, code: code } }); },
+    resendOtp: function (email, purpose) { return request('/auth/resend-otp', { method: 'POST', body: { email: email, purpose: purpose } }); },
+    resetPasswordWithOtp: function (email, code, newPassword) { return request('/auth/reset-password-with-otp', { method: 'POST', body: { email: email, code: code, newPassword: newPassword } }); },
+    verificationStatus: function (email, purpose) { return request('/auth/verification-status?email=' + encodeURIComponent(email) + '&purpose=' + encodeURIComponent(purpose)); },
+
     getSpecializations: function () { return request('/admin/specializations'); },
     listDoctors: function (params) {
       var q = params ? Object.keys(params).filter(function (k) { return params[k] !== '' && params[k] != null; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&') : '';
@@ -102,6 +117,41 @@
     },
     getDoctor: function (id) { return request('/doctors/' + id); },
     getDoctorSlots: function (id, date) { return request('/doctors/' + id + '/slots?date=' + encodeURIComponent(date)); },
+    discoverDoctors: function (params) { return request('/doctors' + qs(params)); },
+
+    /* CareBridge discovery (Phase 3): hospitals, diagnostics, reviews, saved. */
+    listHospitals: function (params) { return request('/hospitals' + qs(params)); },
+    getHospital: function (id) { return request('/hospitals/' + id); },
+    createHospital: function (payload) { return request('/hospitals', { method: 'POST', body: payload }); },
+    updateHospital: function (id, payload) { return request('/hospitals/' + id, { method: 'PATCH', body: payload }); },
+    approveHospital: function (id) { return request('/hospitals/' + id + '/approve', { method: 'PATCH' }); },
+    suspendHospital: function (id) { return request('/hospitals/' + id + '/suspend', { method: 'PATCH' }); },
+    setHospitalVerified: function (id, verified) { return request('/hospitals/' + id + '/verified', { method: 'PATCH', body: { verified: verified } }); },
+    /* CareBridge affiliations (Phase 5): a hospital admin may only touch
+     * their own hospital; a platform admin any hospital. The backend
+     * answers 403 for another hospital's id. On the live Firebase plane
+     * the API may be unreachable — callers must say so, never pretend
+     * the change was saved. */
+    listHospitalDoctors: function (hospitalId) { return request('/hospitals/' + hospitalId + '/doctors'); },
+    addHospitalDoctor: function (hospitalId, payload) { return request('/hospitals/' + hospitalId + '/doctors', { method: 'POST', body: payload }); },
+    updateHospitalDoctorFee: function (hospitalId, doctorId, consultationFee) { return request('/hospitals/' + hospitalId + '/doctors/' + doctorId, { method: 'PATCH', body: { consultationFee: consultationFee } }); },
+    removeHospitalDoctor: function (hospitalId, doctorId) { return request('/hospitals/' + hospitalId + '/doctors/' + doctorId, { method: 'DELETE' }); },
+    listHospitalAppointments: function (hospitalId) { return request('/hospitals/' + hospitalId + '/appointments'); },
+    createSchedule: function (payload) { return request('/schedules', { method: 'POST', body: payload }); },
+    updateSchedule: function (id, payload) { return request('/schedules/' + id, { method: 'PATCH', body: payload }); },
+    createDiagnosticService: function (payload) { return request('/diagnostics/services', { method: 'POST', body: payload }); },
+    updateDiagnosticService: function (id, payload) { return request('/diagnostics/services/' + id, { method: 'PATCH', body: payload }); },
+    listFlaggedReviews: function () { return request('/reviews/flagged'); },
+    listDiagnosticTests: function (params) { return request('/diagnostics/tests' + qs(params)); },
+    listDiagnosticCentres: function (params) { return request('/diagnostics/centres' + qs(params)); },
+    listDiagnosticServices: function (params) { return request('/diagnostics/services' + qs(params)); },
+    compareTestPrices: function (testId) { return request('/diagnostics/compare?testId=' + encodeURIComponent(testId)); },
+    listReviews: function (targetType, targetId) { return request('/reviews?targetType=' + encodeURIComponent(targetType) + '&targetId=' + encodeURIComponent(targetId)); },
+    createReview: function (payload) { return request('/reviews', { method: 'POST', body: payload }); },
+    flagReview: function (id) { return request('/reviews/' + id + '/flag', { method: 'PATCH' }); },
+    listSaved: function () { return request('/saved'); },
+    toggleSaved: function (payload) { return request('/saved', { method: 'POST', body: payload }); },
+    removeSaved: function (id) { return request('/saved/' + id, { method: 'DELETE' }); },
 
     createAppointment: function (payload) { return request('/appointments', { method: 'POST', body: payload }); },
     myAppointments: function () { return request('/appointments/mine'); },
@@ -134,6 +184,12 @@
     aiStatus: function () { return request('/ai/status'); },
     explainReport: function (labReportId) { return request('/ai/explain/' + labReportId, { method: 'POST' }); },
     getExplanation: function (labReportId) { return request('/ai/explanations/' + labReportId); },
+    /* CareBridge AI discovery assistant (Phase 6). Public endpoint: no
+     * login is needed on the backend. When the backend is unreachable the
+     * caller must fall back to a plain catalogue search — never invent
+     * providers. The response is the ApiResponse wrapper; the discovery
+     * result is in res.data. */
+    discoverAi: function (query) { return request('/ai/discover', { method: 'POST', body: { query: query } }); },
 
     listNotifications: function () { return request('/notifications'); },
     markNotificationRead: function (id) { return request('/notifications/' + id + '/read', { method: 'PATCH' }); },

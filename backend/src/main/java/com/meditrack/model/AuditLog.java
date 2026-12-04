@@ -25,6 +25,11 @@ public class AuditLog {
     @Column(length = 1000)
     private String details;
 
+    /** Hospital this audit entry concerns, if any (hospital-scoped audit). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "hospital_id")
+    private Hospital hospital;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -40,5 +45,7 @@ public class AuditLog {
     public String getAction() { return action; }
     public String getResource() { return resource; }
     public String getDetails() { return details; }
+    public Hospital getHospital() { return hospital; }
+    public void setHospital(Hospital hospital) { this.hospital = hospital; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

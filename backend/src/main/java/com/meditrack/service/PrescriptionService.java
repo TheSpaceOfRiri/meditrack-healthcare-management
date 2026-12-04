@@ -94,7 +94,7 @@ public class PrescriptionService {
             Font title = new Font(Font.HELVETICA, 20, Font.BOLD, new Color(37, 99, 166));
             Font heading = new Font(Font.HELVETICA, 13, Font.BOLD, new Color(23, 50, 77));
             Font body = new Font(Font.HELVETICA, 11, Font.NORMAL);
-            doc.add(new Paragraph("MediTrack — Prescription", title));
+            doc.add(new Paragraph("CareBridge — Prescription", title));
             doc.add(new Paragraph("Smart Healthcare Management Platform", body));
             doc.add(new Paragraph(" "));
             doc.add(new Paragraph("Doctor: " + rx.getDoctor().getUser().getFullName()
@@ -111,12 +111,17 @@ public class PrescriptionService {
             if (rx.getInstructions() != null) doc.add(new Paragraph("Instructions: " + rx.getInstructions(), body));
             if (rx.getFollowUpRecommendation() != null) doc.add(new Paragraph("Follow-up: " + rx.getFollowUpRecommendation(), body));
             doc.add(new Paragraph(" "));
-            doc.add(new Paragraph("This prescription was issued by an authorized doctor on MediTrack. "
+            doc.add(new Paragraph("This prescription was issued by an authorized doctor on CareBridge. "
                     + "It is a demonstration document with fictional data and does not replace professional medical advice.", body));
             doc.close();
             return out.toByteArray();
         } catch (Exception e) {
-            throw new IllegalStateException("Could not generate prescription PDF.", e);
+            // Deliberately a plain RuntimeException, NOT IllegalStateException:
+            // GlobalExceptionHandler maps IllegalStateException to 503 (a
+            // dependency not configured / unreachable), while a PDF failure
+            // is a plain 500. The generic handler returns a fixed message,
+            // so no internal detail leaks to the client.
+            throw new RuntimeException("Could not generate prescription PDF.", e);
         }
     }
 

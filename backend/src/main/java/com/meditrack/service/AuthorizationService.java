@@ -35,7 +35,7 @@ public class AuthorizationService {
         } else if (user.getRole() == Role.DOCTOR) {
             requireDoctorAuthorized(user, patientId);
         } else {
-            throw new ForbiddenException("Administrators do not have direct access to private medical records.");
+            throw new ForbiddenException("Platform administrators do not have direct access to private medical records.");
         }
         return patient;
     }

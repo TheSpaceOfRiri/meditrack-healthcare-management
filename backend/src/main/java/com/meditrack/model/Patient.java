@@ -21,6 +21,13 @@ public class Patient {
     @Column(length = 300)
     private String address;
 
+    /** Patient's city/district, for location-based discovery (Phase 3). */
+    @Column(length = 100)
+    private String city;
+
+    @Column(length = 100)
+    private String district;
+
     @Column(length = 200)
     private String emergencyContact;
 
@@ -46,6 +53,10 @@ public class Patient {
     public void setPhone(String phone) { this.phone = phone; }
     public String getAddress() { return address; }
     public void setAddress(String address) { this.address = address; }
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
+    public String getDistrict() { return district; }
+    public void setDistrict(String district) { this.district = district; }
     public String getEmergencyContact() { return emergencyContact; }
     public void setEmergencyContact(String emergencyContact) { this.emergencyContact = emergencyContact; }
     public String getBloodGroup() { return bloodGroup; }

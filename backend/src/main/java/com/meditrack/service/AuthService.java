@@ -50,7 +50,7 @@ public class AuthService {
             throw new BadRequestException("An account with this email already exists.");
         }
         Role role = req.role() == null ? Role.PATIENT : req.role();
-        if (role == Role.ADMIN) {
+        if (role == Role.HOSPITAL_ADMIN || role == Role.PLATFORM_ADMIN) {
             throw new BadRequestException("Administrator accounts cannot be self-registered.");
         }
         User user = new User();
@@ -108,9 +108,9 @@ public class AuthService {
             String token = UUID.randomUUID().toString();
             resetTokens.put(token, new ResetToken(user.getEmail(), System.currentTimeMillis() + 30 * 60 * 1000));
             // In production, email the reset link here (MailSender).
-            // In development the token is only logged, never returned to the client.
-            System.out.println("[MediTrack] Password reset requested for " + user.getEmail()
-                    + ". Reset token (dev only, do not expose via API): " + token);
+            // The token is never logged or returned: the OTP reset flow
+            // (POST /api/auth/reset-password-with-otp) is the live path.
+            System.out.println("[CareBridge] Password reset requested for " + user.getEmail());
         });
     }
 

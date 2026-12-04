@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 /**
- * A stored MediTrack AI explanation for one lab report. The explanation text
+ * A stored CareBridge AI explanation for one lab report. The explanation text
  * is generated server-side with safety constraints (see AiExplanationService)
  * and is always shown with a disclaimer in the UI.
  */

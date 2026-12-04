@@ -44,6 +44,30 @@ public class GlobalExceptionHandler {
         return body(HttpStatus.FORBIDDEN, e.getMessage(), req);
     }
 
+    @ExceptionHandler(EmailNotConfiguredException.class)
+    public ResponseEntity<Map<String, Object>> serviceUnavailable(EmailNotConfiguredException e, HttpServletRequest req) {
+        return body(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage(), req);
+    }
+
+    /**
+     * Phase 7: a dependency the backend needs is not configured or cannot be
+     * reached (CareBridge AI key missing, AI provider unreachable, OTP email
+     * send failed, Firebase password reset failed). These are all thrown as
+     * IllegalStateException with a curated, user-safe message by the services
+     * that own them — never with an internal detail — so a 503 is the honest
+     * status. The one exception is PrescriptionService PDF generation, which
+     * throws a plain RuntimeException so a PDF failure stays a 500 here.
+     */
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<Map<String, Object>> illegalState(IllegalStateException e, HttpServletRequest req) {
+        return body(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage(), req);
+    }
+
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<Map<String, Object>> tooManyRequests(TooManyRequestsException e, HttpServletRequest req) {
+        return body(HttpStatus.TOO_MANY_REQUESTS, e.getMessage(), req);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> validation(MethodArgumentNotValidException e, HttpServletRequest req) {
         String message = e.getBindingResult().getFieldErrors().stream()

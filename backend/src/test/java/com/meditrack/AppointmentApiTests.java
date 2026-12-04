@@ -89,7 +89,7 @@ class AppointmentApiTests {
         patientUser2 = newUser("patient2@test.example", "Patient Two", Role.PATIENT);
         newPatient(patientUser2);
 
-        adminUser = newUser("admin@test.example", "Admin Test", Role.ADMIN);
+        adminUser = newUser("admin@test.example", "Admin Test", Role.PLATFORM_ADMIN);
     }
 
     @Test
@@ -120,7 +120,7 @@ class AppointmentApiTests {
                 .andExpect(status().isOk());
         mockMvc.perform(get(url).with(user(doctorUser.getEmail()).roles("DOCTOR")))
                 .andExpect(status().isOk());
-        mockMvc.perform(get(url).with(user(adminUser.getEmail()).roles("ADMIN")))
+        mockMvc.perform(get(url).with(user(adminUser.getEmail()).roles("PLATFORM_ADMIN")))
                 .andExpect(status().isOk());
     }
 

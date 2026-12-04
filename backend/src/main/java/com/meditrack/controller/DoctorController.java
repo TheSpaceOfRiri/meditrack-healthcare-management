@@ -10,11 +10,13 @@ import com.meditrack.repository.UserRepository;
 import com.meditrack.service.AuthorizationService;
 import com.meditrack.service.DoctorService;
 import com.meditrack.service.PatientService;
+import com.meditrack.service.ScheduleService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
@@ -29,20 +31,25 @@ public class DoctorController {
     private final AuthorizationService authorization;
     private final PatientService patientService;
     private final com.meditrack.service.AppointmentService appointmentService;
+    private final ScheduleService schedules;
 
     public DoctorController(DoctorService doctors, AppointmentRepository appointments,
                             PatientRepository patients, UserRepository users,
                             AuthorizationService authorization, PatientService patientService,
-                            com.meditrack.service.AppointmentService appointmentService) {
+                            com.meditrack.service.AppointmentService appointmentService,
+                            ScheduleService schedules) {
         this.doctors = doctors; this.appointments = appointments; this.patients = patients;
         this.users = users; this.authorization = authorization; this.patientService = patientService;
-        this.appointmentService = appointmentService;
+        this.appointmentService = appointmentService; this.schedules = schedules;
     }
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<DoctorDto>>> search(@RequestParam(required = false) String q,
-                                                               @RequestParam(required = false) Long specializationId) {
-        return ResponseEntity.ok(ApiResponse.ok(doctors.search(q, specializationId)));
+                                                               @RequestParam(required = false) Long specializationId,
+                                                               @RequestParam(required = false) Long hospitalId,
+                                                               @RequestParam(required = false) String city,
+                                                               @RequestParam(required = false) BigDecimal maxFee) {
+        return ResponseEntity.ok(ApiResponse.ok(doctors.search(q, specializationId, hospitalId, city, maxFee)));
     }
 
     @GetMapping("/{id}")
@@ -50,9 +57,18 @@ public class DoctorController {
         return ResponseEntity.ok(ApiResponse.ok(doctors.get(id)));
     }
 
+    /**
+     * Available times for one doctor on one date. With a hospitalId and a
+     * real affiliation, times come from that hospital's schedules; otherwise
+     * the fixed 11-slot day is used (unaffiliated doctors, Phase 3 fallback).
+     */
     @GetMapping("/{id}/slots")
     public ResponseEntity<ApiResponse<List<LocalTime>>> slots(@PathVariable Long id,
-                                                              @RequestParam LocalDate date) {
+                                                              @RequestParam LocalDate date,
+                                                              @RequestParam(required = false) Long hospitalId) {
+        if (hospitalId != null && schedules.hasAffiliation(id, hospitalId)) {
+            return ResponseEntity.ok(ApiResponse.ok(schedules.listAvailableSlots(id, hospitalId, date)));
+        }
         return ResponseEntity.ok(ApiResponse.ok(appointmentService.availableSlots(id, date)));
     }
 

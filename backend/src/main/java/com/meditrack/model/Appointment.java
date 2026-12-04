@@ -18,7 +18,8 @@ import java.time.LocalTime;
         columnNames = {"doctor_id", "appointment_date", "start_time"}),
     indexes = {
         @Index(name = "idx_appt_patient", columnList = "patient_id"),
-        @Index(name = "idx_appt_doctor_date", columnList = "doctor_id, appointment_date")
+        @Index(name = "idx_appt_doctor_date", columnList = "doctor_id, appointment_date"),
+        @Index(name = "idx_appt_hospital", columnList = "hospital_id")
     })
 public class Appointment {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,6 +50,22 @@ public class Appointment {
     @Size(max = 500)
     private String reason;
 
+    /** Hospital the appointment is at. NULL for pre-Phase-2 appointments. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "hospital_id")
+    private Hospital hospital;
+
+    /** Booked slot. NULL until slot-based booking lands (Phase 3);
+     *  uk_doctor_slot stays the double-booking guard until then. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "appointment_slot_id")
+    private AppointmentSlot appointmentSlot;
+
+    /** Booked diagnostic service, for diagnostic (non-consultation) bookings. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "diagnostic_service_id")
+    private DiagnosticService diagnosticService;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -73,5 +90,11 @@ public class Appointment {
     public void setStatus(AppointmentStatus status) { this.status = status; }
     public String getReason() { return reason; }
     public void setReason(String reason) { this.reason = reason; }
+    public Hospital getHospital() { return hospital; }
+    public void setHospital(Hospital hospital) { this.hospital = hospital; }
+    public AppointmentSlot getAppointmentSlot() { return appointmentSlot; }
+    public void setAppointmentSlot(AppointmentSlot appointmentSlot) { this.appointmentSlot = appointmentSlot; }
+    public DiagnosticService getDiagnosticService() { return diagnosticService; }
+    public void setDiagnosticService(DiagnosticService diagnosticService) { this.diagnosticService = diagnosticService; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

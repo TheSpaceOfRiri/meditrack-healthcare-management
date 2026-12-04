@@ -2,6 +2,8 @@ package com.meditrack.dto;
 
 import com.meditrack.model.Role;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -12,8 +14,10 @@ public class AuthDtos {
             @NotBlank @Size(min = 8, max = 100) String password,
             Role role,
             Long specializationId,
-            String licenseNumber,
-            Integer experienceYears) {}
+            // Phase 7: experienceYears was unbounded (a negative value was
+            // stored as-is) and licenseNumber had no length cap.
+            @Size(max = 100) String licenseNumber,
+            @Min(0) @Max(80) Integer experienceYears) {}
 
     public record LoginRequest(@NotBlank @Email String email, @NotBlank String password) {}
 

@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MediTrack App — Dashboards, Booking, Records &amp; AI</title>
-<meta name="description" content="MediTrack app: patient, doctor, and admin dashboards, appointment booking, medical records, prescriptions, lab reports, and MediTrack AI.">
+<title>CareBridge App — Dashboards, Booking, Records &amp; AI</title>
+<meta name="description" content="CareBridge app: patient, doctor, and admin dashboards, appointment booking, medical records, prescriptions, lab reports, and CareBridge AI.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563A6'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>
@@ -20,7 +20,7 @@
 <header class="site-header app-header">
   <div class="container header-inner">
     <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" hidden>☰</button>
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">+</span><span class="brand-name">Medi<span>Track</span></span></a>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">+</span><span class="brand-name">Care<span>Bridge</span></span></a>
     <nav class="main-nav" id="appNav" aria-label="App navigation"></nav>
     <div class="header-actions">
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Change theme">🌙 Theme</button>
@@ -36,7 +36,7 @@
 <aside id="sideMenu" class="side-menu" aria-label="Menu" hidden>
   <div class="side-menu-head">
     <img id="sideAvatar" class="avatar avatar-lg" style="width:56px;height:56px" alt="Profile photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='18' fill='%2349A6A0'/%3E%3Ccircle cx='18' cy='13' r='6' fill='white'/%3E%3Cpath d='M6 32c2-6 7-8 12-8s10 2 12 8' fill='white'/%3E%3C/svg%3E">
-    <div><strong id="sideUserName">MediTrack</strong><br><span class="muted small" id="sideUserRole"></span></div>
+    <div><strong id="sideUserName">CareBridge</strong><br><span class="muted small" id="sideUserRole"></span></div>
     <button class="btn btn-ghost btn-small" id="sideMenuClose" type="button" aria-label="Close menu" style="margin-left:auto">✕</button>
   </div>
   <nav id="sideNav" aria-label="Side menu"></nav>
@@ -60,7 +60,7 @@
     </div>
     <div class="auth-grid">
       <div class="card auth-card">
-        <h1 id="authTitle">Log in to MediTrack</h1>
+        <h1 id="authTitle">Log in to CareBridge</h1>
         <p class="muted" id="authSub">Sign in with your email to reach your dashboard.</p>
         <div class="tabs" role="tablist">
           <button class="tab active" id="tabLogin" type="button" role="tab">Log in</button>
@@ -95,15 +95,50 @@
         <form id="forgotForm" hidden novalidate>
           <label>Email <input type="email" name="email" required placeholder="you@example.com"></label>
           <p class="form-error" id="forgotError" hidden></p>
-          <p class="muted small">If an account exists for that email, a reset link will be sent. This message is shown either way, for privacy.</p>
-          <button class="btn btn-primary btn-block" type="submit">Send reset link</button>
+          <p class="muted small">We will send a 6-digit code to your email. If email codes are not set up yet, a reset link will be sent instead.</p>
+          <button class="btn btn-primary btn-block" type="submit">Send verification code</button>
+        </form>
+        <form id="forgotOtpForm" hidden novalidate>
+          <p class="muted small" id="forgotOtpInfo" hidden></p>
+          <label>Verification code <input type="text" id="forgotCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"></label>
+          <label>New password <input type="password" id="forgotNewPassword" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label>
+          <p class="form-error" id="forgotOtpError" hidden></p>
+          <p class="muted small"><span id="forgotCountdown"></span></p>
+          <button class="btn btn-primary btn-block" type="submit">Verify code and reset password</button>
+          <button class="btn btn-outline btn-block" id="forgotResendBtn" type="button">Resend code</button>
+          <button class="btn btn-ghost btn-block" id="forgotBackBtn" type="button">Use a different email</button>
         </form>
       </div>
       <div class="card">
         <h2>How it works</h2>
-        <p class="muted">1. Register with your email.<br>2. Log in with the same email and password.<br>3. You land on your dashboard — patient, doctor, or admin.</p>
+        <p class="muted">1. Register with your email.<br>2. Enter the 6-digit verification code sent to your email.<br>3. Log in with the same email and password.</p>
         <p class="muted">Your profile, appointments, prescriptions and lab reports are stored in Firebase (Firestore + Storage) when configured.</p>
-        <p class="muted small">MediTrack AI never diagnoses, prescribes, or recommends changing medication. It explains lab reports in simple language and always advises discussing results with a qualified healthcare professional.</p>
+        <p class="muted small">CareBridge AI never diagnoses, prescribes, or recommends changing medication. It explains lab reports in simple language and always advises discussing results with a qualified healthcare professional.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAREBRIDGE: EMAIL VERIFICATION (Phase 4) -->
+  <section id="view-verify" class="view" hidden>
+    <div class="auth-grid">
+      <div class="card auth-card">
+        <h1>Verify your email</h1>
+        <p class="muted">Enter the 6-digit code we sent to your email to activate your CareBridge account.</p>
+        <p class="muted small" id="verifyInfo" hidden></p>
+        <form id="verifyForm" novalidate>
+          <label>Email <input type="email" id="verifyEmail" required autocomplete="email" placeholder="you@example.com"></label>
+          <label>Verification code <input type="text" id="verifyCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"></label>
+          <p class="form-error" id="verifyError" hidden></p>
+          <button class="btn btn-primary btn-block" type="submit">Verify email</button>
+        </form>
+        <p class="muted small"><span id="verifyCountdown"></span></p>
+        <button class="btn btn-outline btn-block" id="verifyResendBtn" type="button">Resend code</button>
+        <button class="btn btn-ghost btn-block" id="verifyGoLoginBtn" type="button">Back to log in</button>
+        <p class="muted small">Never share your verification code with anyone. CareBridge will never ask for it.</p>
+      </div>
+      <div class="card">
+        <h2>Why verify?</h2>
+        <p class="muted">Verifying your email keeps your account secure and makes sure password recovery reaches you. The code expires in 10 minutes, and you have 5 attempts before it stops working.</p>
       </div>
     </div>
   </section>
@@ -129,18 +164,77 @@
       <div class="card"><h2>Appointment requests</h2><div id="doctorRequests"></div></div>
       <div class="card"><h2>Patient search</h2><input type="search" id="doctorPatientSearch" placeholder="Search patients by name…" aria-label="Search patients"><div id="doctorPatientResults"></div></div>
       <div class="card"><h2>Recent lab reports (authorized patients)</h2><div id="doctorLabReports"></div></div>
+      <div class="card"><h2>My hospitals</h2><div id="doctorHospitals"></div></div>
+      <div class="card"><h2>My weekly schedule</h2><div id="doctorSchedule"></div><p class="muted small">Your schedule is set per hospital by your hospital admin. To change it, contact the hospital or update your profile.</p></div>
     </div>
   </section>
 
-  <!-- ADMIN DASHBOARD -->
+  <!-- ADMIN DASHBOARD (platform admin + hospital admin — branched in app.js) -->
   <section id="view-admin" class="view" hidden>
-    <div class="page-head"><div><h1>Admin dashboard</h1><p class="muted">Platform overview and system management.</p></div></div>
+    <div class="page-head"><div><h1 id="adminHeading">Admin dashboard</h1><p class="muted" id="adminSub">Platform overview and system management.</p></div></div>
     <div class="stat-grid" id="adminStats"></div>
-    <div class="dash-grid">
+    <div class="dash-grid" id="platformAdminSections">
       <div class="card"><h2>Pending doctor approvals</h2><div id="adminPendingDoctors"></div></div>
       <div class="card"><h2>Users</h2><div id="adminUsers"></div></div>
       <div class="card"><h2>Appointment statistics</h2><div id="adminApptStats"></div></div>
       <div class="card"><h2>Recent activity / audit log</h2><div id="adminAudit"></div><p class="muted small">Sensitive record access is logged here. Admins do not get unrestricted access to private medical records.</p></div>
+      <div class="card"><h2>Hospitals pending approval</h2><div id="adminPendingHospitals"></div></div>
+      <div class="card"><h2>All hospitals</h2><div id="adminHospitals"></div></div>
+      <div class="card"><h2>Flagged reviews</h2><div id="adminFlaggedReviews"></div><p class="muted small">Reviews flagged for moderation. Restoring one makes it visible again.</p></div>
+      <div class="card"><h2>Analytics</h2><div id="adminAnalytics"></div></div>
+    </div>
+    <div class="dash-grid" id="hospitalAdminSections" hidden>
+      <div class="card"><h2>Hospital profile</h2><div id="hospitalAdminProfile"></div>
+        <form id="hospitalProfileForm" novalidate hidden>
+          <label>Hospital name <input type="text" id="hpName" required></label>
+          <label>Address <input type="text" id="hpAddress"></label>
+          <label>City <input type="text" id="hpCity"></label>
+          <label>Phone <input type="tel" id="hpPhone"></label>
+          <label>Email <input type="email" id="hpEmail"></label>
+          <label>Website <input type="text" id="hpWebsite" placeholder="https://…"></label>
+          <label>Description <textarea id="hpDescription" rows="3"></textarea></label>
+          <label>Bed count <input type="number" id="hpBedCount" min="0"></label>
+          <label class="muted small"><input type="checkbox" id="hpEmergency"> Emergency services available</label>
+          <p class="form-error" id="hospitalProfileError" hidden></p>
+          <button class="btn btn-primary" type="submit">Save hospital profile</button>
+        </form>
+      </div>
+      <div class="card"><h2>Doctors &amp; fees</h2><div id="hospitalAdminDoctors"></div>
+        <form id="affiliationForm" novalidate>
+          <h3>Add a doctor to your hospital</h3>
+          <p class="muted small">Doctor changes are saved through the CareBridge API. If the API is not reachable, your change is not saved — it is never applied silently.</p>
+          <label>Doctor <select id="affDoctorSelect"></select></label>
+          <label>Doctor account ID (only if the doctor is not listed above) <input type="text" id="affDoctorId" placeholder="Paste the doctor's CareBridge account ID"></label>
+          <label>Consultation fee (৳) — leave blank for "Fee on request" <input type="number" id="affFee" min="0" step="1" placeholder="e.g. 1000"></label>
+          <p class="form-error" id="affiliationError" hidden></p>
+          <button class="btn btn-primary" type="submit">Add doctor</button>
+        </form>
+      </div>
+      <div class="card"><h2>Schedules</h2><div id="hospitalAdminSchedules"></div>
+        <form id="scheduleForm" novalidate>
+          <h3>Add a weekly schedule</h3>
+          <label>Doctor at your hospital <select id="schedAffiliation"></select></label>
+          <label>Weekday <select id="schedWeekday"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="7">Sunday</option></select></label>
+          <label>Start time <input type="time" id="schedStart" value="09:00" required></label>
+          <label>End time <input type="time" id="schedEnd" value="13:00" required></label>
+          <label>Slot length (minutes) <input type="number" id="schedDuration" min="5" max="240" value="30"></label>
+          <p class="form-error" id="scheduleError" hidden></p>
+          <button class="btn btn-primary" type="submit">Add schedule</button>
+        </form>
+      </div>
+      <div class="card"><h2>Appointments at your hospital</h2><div id="hospitalAdminAppointments"></div></div>
+      <div class="card"><h2>Diagnostic services</h2><div id="hospitalAdminServices"></div>
+        <form id="diagServiceForm" novalidate>
+          <h3>Add or update a priced test</h3>
+          <label>Diagnostic centre <select id="dsCentre"></select></label>
+          <label>Diagnostic test <select id="dsTest"></select></label>
+          <label>Price (৳) <input type="number" id="dsPrice" min="0" step="1" required></label>
+          <label>Discount price (৳, optional) <input type="number" id="dsDiscount" min="0" step="1"></label>
+          <label class="muted small"><input type="checkbox" id="dsAvailable" checked> Available</label>
+          <p class="form-error" id="dsError" hidden></p>
+          <button class="btn btn-primary" type="submit">Save priced test</button>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -159,7 +253,107 @@
       <button class="btn btn-primary" id="confirmBookingBtn" type="button">Confirm booking</button>
       <button class="btn btn-ghost" id="cancelBookingBtn" type="button">Cancel</button>
     </div>
-    <div class="card"><h2>My appointments</h2><div id="myAppointments"></div></div>
+    <div class="card"><h2>My appointments</h2><div class="row-actions" role="group" aria-label="Filter appointments"><button class="btn btn-small btn-primary" type="button" data-appt-filter="UPCOMING">Upcoming</button><button class="btn btn-small btn-outline" type="button" data-appt-filter="PAST">Past</button><button class="btn btn-small btn-outline" type="button" data-appt-filter="CANCELLED">Cancelled</button></div><div id="myAppointments"></div></div>
+  </section>
+
+  <!-- CAREBRIDGE DISCOVERY: HOSPITALS -->
+  <section id="view-discover-hospitals" class="view" hidden>
+    <div class="page-head"><div><h1>Find hospitals</h1><p class="muted">Browse hospitals and diagnostic centres on CareBridge.</p></div></div>
+    <div class="card filters"><input type="search" id="hospitalSearch" placeholder="Search hospitals by name or area…" aria-label="Search hospitals"><select id="hospitalCityFilter" aria-label="Filter by city"><option value="">All cities</option></select><select id="hospitalTypeFilter" aria-label="Filter by type"><option value="">All types</option><option value="HOSPITAL">Hospital</option><option value="DIAGNOSTIC_CENTRE">Diagnostic centre</option></select><label class="muted small"><input type="checkbox" id="hospitalEmergencyFilter"> Emergency only</label></div>
+    <div id="hospitalList" class="doctor-grid"></div>
+  </section>
+
+  <!-- CAREBRIDGE: HOSPITAL DETAIL -->
+  <section id="view-hospital-detail" class="view" hidden>
+    <div class="page-head"><div><h1>Hospital details</h1><p class="muted">CareBridge hospital profile, doctors, services and reviews.</p></div><div class="page-actions"><button class="btn btn-outline" type="button" data-go="discover-hospitals">← All hospitals</button></div></div>
+    <div id="hospitalDetail"></div>
+    <div class="card"><h2>Doctors at this hospital</h2><div id="hospitalDoctors"></div></div>
+    <div class="card"><h2>Diagnostic services &amp; prices</h2><div id="hospitalServices"></div></div>
+    <div class="card"><h2>Reviews</h2><div id="hospitalReviews"></div>
+      <form id="hospitalReviewForm" novalidate>
+        <h3>Write a review</h3>
+        <label>Rating <select id="hospitalReviewRating"><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3">3 — Average</option><option value="2">2 — Poor</option><option value="1">1 — Very poor</option></select></label>
+        <label>Your review <textarea id="hospitalReviewComment" rows="3" placeholder="Share your experience at this hospital"></textarea></label>
+        <p class="form-error" id="hospitalReviewError" hidden></p>
+        <button class="btn btn-primary" type="submit">Submit review</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- CAREBRIDGE DISCOVERY: DOCTORS -->
+  <section id="view-discover-doctors" class="view" hidden>
+    <div class="page-head"><div><h1>Find doctors</h1><p class="muted">Search doctors by name, specialty, hospital, city or fee on CareBridge.</p></div></div>
+    <div class="card filters"><input type="search" id="discoverDoctorSearch" placeholder="Search doctors by name…" aria-label="Search doctors by name"><select id="discoverSpecFilter" aria-label="Filter by specialization"><option value="">All specializations</option></select><select id="discoverHospitalFilter" aria-label="Filter by hospital"><option value="">All hospitals</option></select><select id="discoverCityFilter" aria-label="Filter by city"><option value="">All cities</option></select><input type="number" id="discoverMaxFee" placeholder="Max fee (৳)" min="0" aria-label="Maximum fee"></div>
+    <div id="discoverDoctorList" class="doctor-grid"></div>
+  </section>
+
+  <!-- CAREBRIDGE: DOCTOR PROFILE -->
+  <section id="view-doctor-profile" class="view" hidden>
+    <div class="page-head"><div><h1>Doctor profile</h1><p class="muted">CareBridge doctor profile, hospitals, schedule and reviews.</p></div><div class="page-actions"><button class="btn btn-outline" type="button" data-go="discover-doctors">← All doctors</button></div></div>
+    <div id="doctorProfile"></div>
+    <div class="card"><h2>Hospitals &amp; fees</h2><div id="doctorProfileAffiliations"></div></div>
+    <div class="card"><h2>Weekly schedule</h2><div id="doctorProfileSchedule"></div></div>
+    <div class="card"><h2>Reviews</h2><div id="doctorProfileReviews"></div>
+      <form id="doctorReviewForm" novalidate>
+        <h3>Write a review</h3>
+        <label>Rating <select id="doctorReviewRating"><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3">3 — Average</option><option value="2">2 — Poor</option><option value="1">1 — Very poor</option></select></label>
+        <label>Your review <textarea id="doctorReviewComment" rows="3" placeholder="Share your experience with this doctor"></textarea></label>
+        <p class="form-error" id="doctorReviewError" hidden></p>
+        <button class="btn btn-primary" type="submit">Submit review</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- CAREBRIDGE: COMPARE -->
+  <section id="view-compare" class="view" hidden>
+    <div class="page-head"><div><h1>Compare providers</h1><p class="muted">Compare up to 3 hospitals or doctors side by side on CareBridge.</p></div><div class="page-actions"><button class="btn btn-outline" type="button" id="compareClearBtn">Clear comparison</button></div></div>
+    <div class="card"><div id="compareTable"></div></div>
+  </section>
+
+  <!-- CAREBRIDGE: DIAGNOSTICS -->
+  <section id="view-diagnostics" class="view" hidden>
+    <div class="page-head"><div><h1>Diagnostics &amp; tests</h1><p class="muted">Find diagnostic tests and compare prices across centres on CareBridge.</p></div></div>
+    <div class="card filters"><input type="search" id="diagSearch" placeholder="Search tests by name…" aria-label="Search diagnostic tests by name"><select id="diagCategoryFilter" aria-label="Filter by category"><option value="">All categories</option></select></div>
+    <div id="diagTestList" class="doctor-grid"></div>
+  </section>
+
+  <!-- CAREBRIDGE: COMPARE TEST PRICES -->
+  <section id="view-compare-tests" class="view" hidden>
+    <div class="page-head"><div><h1>Compare test prices</h1><p class="muted">Centres offering the selected test, cheapest first.</p></div><div class="page-actions"><button class="btn btn-outline" type="button" data-go="diagnostics">← All tests</button></div></div>
+    <div class="card filters"><label>Diagnostic test <select id="compareTestSelect" aria-label="Choose a diagnostic test"></select></label></div>
+    <div class="card"><div id="compareTestList"></div></div>
+  </section>
+
+  <!-- CAREBRIDGE: SAVED PROVIDERS -->
+  <section id="view-saved" class="view" hidden>
+    <div class="page-head"><div><h1>Saved providers</h1><p class="muted">Hospitals and doctors you saved for later on CareBridge.</p></div></div>
+    <div class="card"><div id="savedList"></div></div>
+  </section>
+
+  <!-- CAREBRIDGE: AI DISCOVERY ASSISTANT -->
+  <section id="view-ai" class="view" hidden>
+    <div class="page-head"><div><h1>Ask CareBridge AI</h1><p class="muted">Describe the care you need in plain words — CareBridge AI searches real hospitals, doctors and diagnostic test prices.</p></div></div>
+    <div class="card">
+      <form id="aiSearchForm" novalidate>
+        <label>What are you looking for? <input type="search" id="aiQuery" placeholder="e.g. cardiologist in Dhaka under ৳1500" aria-label="Ask CareBridge AI"></label>
+        <p class="form-error" id="aiError" hidden></p>
+        <button class="btn btn-primary" type="submit" id="aiSearchBtn">Search with AI</button>
+      </form>
+      <p class="muted small">Try one of these:</p>
+      <div class="row-actions" id="aiExamples">
+        <button class="btn btn-small btn-outline" type="button" data-ai-example="cardiologist in Dhaka under ৳1500">cardiologist in Dhaka under ৳1500</button>
+        <button class="btn btn-small btn-outline" type="button" data-ai-example="dermatologist in Chattogram">dermatologist in Chattogram</button>
+        <button class="btn btn-small btn-outline" type="button" data-ai-example="CBC test price">CBC test price</button>
+        <button class="btn btn-small btn-outline" type="button" data-ai-example="hospital with emergency in Dhaka">hospital with emergency in Dhaka</button>
+      </div>
+    </div>
+    <div id="aiMessage" class="card" hidden></div>
+    <div id="aiSummary" class="card" hidden></div>
+    <div id="aiResults"></div>
+    <div class="card safety-box">
+      <strong>Safety notice</strong>
+      <p>CareBridge AI does <strong>not</strong> diagnose diseases, prescribe medication, or recommend changing or stopping medication. It does not replace professional medical consultation. Every provider, fee and price shown here comes from the CareBridge catalogue — if nothing matches, CareBridge AI says so instead of suggesting a provider that does not exist. Discuss any health concern with a qualified healthcare professional. If you have an urgent health problem, seek prompt medical attention.</p>
+    </div>
   </section>
 
   <!-- PROFILE / SETTINGS -->
@@ -210,7 +404,7 @@
 
   <!-- LAB REPORTS + AI -->
   <section id="view-lab" class="view" hidden>
-    <div class="page-head"><div><h1>Lab reports &amp; MediTrack AI</h1><p class="muted">Upload reports, view them, and get plain-language explanations.</p></div></div>
+    <div class="page-head"><div><h1>Lab reports &amp; CareBridge AI</h1><p class="muted">Upload reports, view them, and get plain-language explanations.</p></div></div>
     <div class="dash-grid">
       <form class="card" id="labUploadForm" novalidate>
         <h2>Upload a lab report</h2>
@@ -224,13 +418,13 @@
       <div class="card"><h2>My lab reports</h2><div id="labList"></div></div>
     </div>
     <div class="card ai-card">
-      <h2>MediTrack AI — report explanation</h2>
-      <p class="muted">Select a report above, then ask for an explanation. MediTrack AI explains medical terms in simple English, what each test measures, flagged high/low values, and reference ranges — and suggests questions to ask your doctor.</p>
+      <h2>CareBridge AI — report explanation</h2>
+      <p class="muted">Select a report above, then ask for an explanation. CareBridge AI explains medical terms in simple English, what each test measures, flagged high/low values, and reference ranges — and suggests questions to ask your doctor.</p>
       <div id="aiStatus" class="ai-status">Checking AI availability…</div>
       <div id="aiResult" hidden></div>
       <div class="safety-box">
         <strong>Safety notice</strong>
-        <p>MediTrack AI does <strong>not</strong> diagnose diseases, prescribe medication, or recommend changing or stopping medication. It does not replace professional medical consultation. Reference ranges vary between laboratories and patient circumstances. Discuss abnormal or concerning results with a qualified healthcare professional. If a result suggests a potentially urgent issue, seek prompt medical attention.</p>
+        <p>CareBridge AI does <strong>not</strong> diagnose diseases, prescribe medication, or recommend changing or stopping medication. It does not replace professional medical consultation. Reference ranges vary between laboratories and patient circumstances. Discuss abnormal or concerning results with a qualified healthcare professional. If a result suggests a potentially urgent issue, seek prompt medical attention.</p>
       </div>
     </div>
   </section>
@@ -254,7 +448,7 @@
 <!-- Fixed bottom navigation (shown when signed in) -->
 <nav id="bottomNav" class="bottom-nav" aria-label="Bottom navigation" hidden></nav>
 
-<footer class="site-footer"><div class="container footer-bottom"><span>© 2026 MediTrack.</span><span><a href="index.html">Home</a> · <a href="https://github.com/TheSpaceOfRiri/meditrack-healthcare-management">GitHub</a></span></div></footer>
+<footer class="site-footer"><div class="container footer-bottom"><span>© 2026 CareBridge.</span><span><a href="index.html">Home</a> · <a href="https://github.com/TheSpaceOfRiri/meditrack-healthcare-management">GitHub</a></span></div></footer>
 
 <!-- Notification drawer -->
 <div id="notifDrawer" class="drawer" hidden role="dialog" aria-label="Notifications">

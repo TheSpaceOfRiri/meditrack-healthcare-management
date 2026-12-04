@@ -7,8 +7,8 @@ import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-@OpenAPIDefinition(info = @Info(title = "MediTrack API", version = "1.0.0",
-        description = "Smart Healthcare Management Platform — appointments, EMR, prescriptions, lab reports, MediTrack AI."))
+@OpenAPIDefinition(info = @Info(title = "CareBridge API", version = "1.0.0",
+        description = "Multi-hospital discovery and booking platform — hospitals, doctors, diagnostics, appointments, EMR, prescriptions, lab reports, CareBridge AI."))
 @SecurityScheme(name = "bearerAuth", type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT")
 public class OpenApiConfig {
 }

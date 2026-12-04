@@ -1,6 +1,7 @@
 package com.meditrack.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 
 public class CommonDtos {
@@ -17,7 +18,10 @@ public class CommonDtos {
 
     public record MedicalRecordDto(Long id, String title, String notes, String author, String createdAt) {}
 
-    public record CreateMedicalRecordRequest(Long patientId, @NotBlank String title,
+    // Phase 7: patientId was unvalidated — a missing patientId reached
+    // MedicalRecordService.add(), where findById(null) threw a 500. It is
+    // now a 400 with a field error, like every other required id.
+    public record CreateMedicalRecordRequest(@NotNull Long patientId, @NotBlank String title,
                                              @NotBlank String notes, String clinicalObservations) {}
 
     public record LabReportDto(Long id, String testName, String category, LocalDate testDate,

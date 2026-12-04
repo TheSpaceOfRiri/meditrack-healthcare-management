@@ -26,13 +26,19 @@ public class AppointmentService {
     private final AppointmentRepository appointments;
     private final PatientRepository patients;
     private final DoctorRepository doctors;
+    private final AppointmentSlotRepository slots;
+    private final HospitalRepository hospitals;
+    private final DiagnosticServiceRepository diagnosticServices;
     private final NotificationService notifications;
     private final AuditService audit;
 
     public AppointmentService(AppointmentRepository appointments, PatientRepository patients,
-                              DoctorRepository doctors, NotificationService notifications, AuditService audit) {
+                              DoctorRepository doctors, NotificationService notifications, AuditService audit,
+                              AppointmentSlotRepository slots, HospitalRepository hospitals,
+                              DiagnosticServiceRepository diagnosticServices) {
         this.appointments = appointments; this.patients = patients; this.doctors = doctors;
         this.notifications = notifications; this.audit = audit;
+        this.slots = slots; this.hospitals = hospitals; this.diagnosticServices = diagnosticServices;
     }
 
     @Transactional
@@ -51,6 +57,35 @@ public class AppointmentService {
                 doctor.getId(), req.date(), req.startTime(), AppointmentStatus.CANCELLED)) {
             throw new BadRequestException("That time slot is already booked for this doctor. Please choose another slot.");
         }
+        // Slot-based booking (Phase 3): when a slot id is given, claim that
+        // slot in the same transaction. The uk_doctor_slot check above stays
+        // as the fallback when no slot is given.
+        AppointmentSlot slot = null;
+        Hospital hospital = null;
+        if (req.slotId() != null) {
+            slot = slots.findById(req.slotId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Slot not found."));
+            if (!slot.getSchedule().getDoctorHospital().getDoctor().getId().equals(doctor.getId())) {
+                throw new BadRequestException("That slot does not belong to this doctor.");
+            }
+            if (slot.getStatus() != AppointmentSlotStatus.AVAILABLE) {
+                throw new BadRequestException("That slot is no longer available. Please choose another slot.");
+            }
+            if (!slot.getSlotDate().equals(req.date()) || !slot.getStartTime().equals(req.startTime())) {
+                throw new BadRequestException("The slot does not match the requested date and time.");
+            }
+            slot.setStatus(AppointmentSlotStatus.BOOKED);
+            slots.save(slot);
+            hospital = slot.getSchedule().getDoctorHospital().getHospital();
+        } else if (req.hospitalId() != null) {
+            hospital = hospitals.findById(req.hospitalId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Hospital not found."));
+        }
+        DiagnosticService diagnosticService = null;
+        if (req.diagnosticServiceId() != null) {
+            diagnosticService = diagnosticServices.findById(req.diagnosticServiceId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Diagnostic service not found."));
+        }
         Appointment appt = new Appointment();
         appt.setPatient(patient);
         appt.setDoctor(doctor);
@@ -59,6 +94,9 @@ public class AppointmentService {
         appt.setConsultationType(req.consultationType() == null ? ConsultationType.IN_PERSON : req.consultationType());
         appt.setStatus(AppointmentStatus.PENDING);
         appt.setReason(req.reason());
+        appt.setHospital(hospital);
+        appt.setAppointmentSlot(slot);
+        appt.setDiagnosticService(diagnosticService);
         try {
             appt = appointments.save(appt);
         } catch (DataIntegrityViolationException e) {
@@ -108,7 +146,7 @@ public class AppointmentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment not found."));
         Doctor doctor = doctors.findByUserId(doctorUser.getId())
                 .orElseThrow(() -> new ForbiddenException("Doctor profile not found."));
-        if (!appt.getDoctor().getId().equals(doctor.getId()) && doctorUser.getRole() != Role.ADMIN) {
+        if (!appt.getDoctor().getId().equals(doctor.getId()) && doctorUser.getRole() != Role.PLATFORM_ADMIN) {
             throw new ForbiddenException("You can only update your own appointments.");
         }
         appt.setStatus(status);
@@ -120,7 +158,7 @@ public class AppointmentService {
 
     /**
      * Single-appointment read. Ownership is enforced by getOwned(): the
-     * owning patient, the assigned doctor, or an ADMIN may read it.
+     * owning patient, the assigned doctor, or a PLATFORM_ADMIN may read it.
      */
     public AppointmentDto getById(User user, Long id) {
         return toDto(getOwned(user, id));

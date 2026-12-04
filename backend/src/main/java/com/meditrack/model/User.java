@@ -32,6 +32,19 @@ public class User {
     @Column(nullable = false)
     private boolean enabled = true;
 
+    /** True once the email address has been verified (OTP flow, Phase 4). */
+    @Column(nullable = false)
+    private boolean emailVerified = false;
+
+    private LocalDateTime emailVerifiedAt;
+
+    /** Firebase Auth UID, for bridging the Firebase and JWT auth planes. */
+    @Column(length = 128)
+    private String firebaseUid;
+
+    @Column(length = 30)
+    private String phone;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -58,6 +71,14 @@ public class User {
     public void setRole(Role role) { this.role = role; }
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
+    public boolean isEmailVerified() { return emailVerified; }
+    public void setEmailVerified(boolean emailVerified) { this.emailVerified = emailVerified; }
+    public LocalDateTime getEmailVerifiedAt() { return emailVerifiedAt; }
+    public void setEmailVerifiedAt(LocalDateTime emailVerifiedAt) { this.emailVerifiedAt = emailVerifiedAt; }
+    public String getFirebaseUid() { return firebaseUid; }
+    public void setFirebaseUid(String firebaseUid) { this.firebaseUid = firebaseUid; }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public Patient getPatient() { return patient; }
     public void setPatient(Patient patient) { this.patient = patient; }

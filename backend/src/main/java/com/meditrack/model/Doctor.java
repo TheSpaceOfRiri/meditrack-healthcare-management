@@ -29,6 +29,8 @@ public class Doctor {
     @Column(length = 1000)
     private String bio;
 
+    /** Nullable fallback for display only. The per-hospital fee lives in
+     *  DoctorHospital.consultationFee (Phase 2). */
     @Column(precision = 10, scale = 2)
     private BigDecimal consultationFee;
 

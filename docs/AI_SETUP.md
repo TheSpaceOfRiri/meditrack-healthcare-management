@@ -1,9 +1,11 @@
-# MediTrack AI — Setup & Safety Guide
+# CareBridge AI — Setup & Safety Guide
 
-MediTrack AI explains laboratory reports in simple language. It is **not** a
-diagnostic tool, it never prescribes, and it never replaces a clinician.
+CareBridge AI explains laboratory reports in simple language and helps
+patients discover hospitals, doctors and diagnostic test prices. It is
+**not** a diagnostic tool, it never prescribes, and it never replaces a
+clinician.
 
-## How it works
+## Lab report explanations
 
 1. A patient selects one of their own lab reports and requests an explanation.
 2. The **backend** (`AiExplanationService`) sends the report information to the
@@ -65,17 +67,65 @@ Every AI explanation in the UI is shown with the safety notice and a
 "Discuss with your doctor" action. Explanations are stored so an admin or
 clinician can review what was shown.
 
+## AI discovery assistant
+
+`POST /api/ai/discover` (public — no login needed; it returns catalogue
+data only, no medical records) answers a plain-language search such as
+"cardiologist in Dhaka under ৳1500":
+
+1. **Deterministic intent extraction first** (`AiDiscoveryService`): the
+   query is matched against the real catalogue vocabularies only —
+   specialization names (including "cardiologist" → Cardiology),
+   catalogue cities, fee numbers (৳ / tk / BDT / taka, or after
+   under/below), diagnostic test names and codes (CBC, ECG), hospital
+   type and "emergency". No regex guesswork beyond that.
+2. **Real catalogue queries only**, through the existing
+   `HospitalService` / `DoctorService` / `DiagnosticCatalogService`
+   (approved hospitals/doctors only; diagnostic prices sorted by
+   effective price). The structured results in the response always come
+   from these queries, never from the model.
+3. **LLM summary only when the key is configured** (same
+   `AI_API_KEY` / `AI_API_URL` / `AI_MODEL` as above, same
+   OpenAI-compatible call in the shared `AiChatClient`): the prompt is
+   built ONLY from the retrieved rows and instructs the model to use
+   ONLY those rows — re-rank / summarise in plain language, never add a
+   provider, fee, schedule, or fact not in the rows.
+
+The response carries the parsed intent, the doctor / hospital /
+test-price lists, an optional `aiSummary`, an `aiConfigured` flag and a
+plain-language `message`. It is rate-limited to 30 requests per minute
+per IP (in-memory, per backend instance; HTTP 429 when exceeded).
+
+Guardrails (enforced in code, not just the prompt): the assistant never
+diagnoses, never prescribes, never advises changing medication and never
+presents an uncertain interpretation as fact. A diagnosis / symptom /
+treatment query ("what is wrong with me", "should I take…") gets a safe
+refusal — "CareBridge AI can't diagnose or advise on treatment — here
+are specialists you can consult" — plus any discovery results that were
+also parsed, and the query is never sent to the model. A query with no
+matches returns an honest empty result with concrete suggestions
+(widen the fee, try another city/specialty) — never an invented
+provider.
+
 ## Behaviour when the AI is not configured
 
 This is a supported, first-class state — not an error page:
 
-1. `GET /api/ai/status` returns `configured: false`.
+1. `GET /api/ai/status` returns `configured: false`. The status endpoint
+   is public, so the frontend lab view can actually reach it.
 2. `POST /api/ai/explain/{labReportId}` returns **HTTP 503** with the message
-   "MediTrack AI is not configured on this deployment…".
-3. The frontend shows that setup message and offers the **non-AI report
-   viewer**: report details, test names, values flagged high/low, and
-   reference ranges exactly as printed on the report — with no interpretation
-   added — plus questions the patient can ask their doctor.
+   "CareBridge AI is not configured on this deployment…".
+3. `POST /api/ai/discover` still works: it returns the deterministic
+   catalogue results with `aiConfigured: false` and the message "AI
+   summary is not configured on this deployment — showing plain search
+   results. Set AI_API_KEY on the backend to enable AI summaries." No
+   fake AI response is ever returned. The frontend AI page behaves the
+   same way when the backend cannot be reached at all: it falls back to
+   a client-side plain search over the Firestore catalogue and says so.
+4. For lab reports, the frontend shows that setup message and offers the
+   **non-AI report viewer**: report details, test names, values flagged
+   high/low, and reference ranges exactly as printed on the report — with
+   no interpretation added — plus questions the patient can ask their doctor.
 
 ## Behaviour when the provider is unreachable
 
