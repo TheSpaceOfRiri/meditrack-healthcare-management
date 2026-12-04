@@ -14,6 +14,9 @@ public class Specialization {
     @Column(nullable = false, unique = true, length = 100)
     private String name;
 
+    @Column(length = 500)
+    private String description;
+
     @Column(length = 60)
     private String icon;
 
